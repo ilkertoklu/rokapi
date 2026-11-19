@@ -5,7 +5,7 @@ class GameSession < ApplicationRecord
 
   attribute :tone, Catalog::Type.new(Tone), default: "balanced"
   attribute :length, Catalog::Type.new(Length), default: "medium"
-  attribute :bond, Catalog::Type.new(Bond), default: "debt"
+  attribute :bond, Catalog::Type.new(Bond)
   attribute :locale, default: -> { I18n.locale }
 
   include Dealt, Joinable, Plotted, Progressing, Rematchable

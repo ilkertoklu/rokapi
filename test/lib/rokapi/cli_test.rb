@@ -81,16 +81,6 @@ class Rokapi::CLITest < ActionDispatch::IntegrationTest
     assert_match "*** GAME OVER: VICTORY ***", output
   end
 
-  test "a new game takes its bond" do
-    cli = Rokapi::CLI.new([], { "bond" => "oath", "card" => "surprise", "tone" => "balanced", "length" => "short" })
-    cli.instance_variable_set :@client, Transport.new(self)
-
-    assert_difference -> { GameSession.count } do
-      capture_io { cli.new }
-    end
-    assert_equal "oath", GameSession.last.bond.key
-  end
-
   test "a move after the game is over is refused with why" do
     @game_session.finish
 

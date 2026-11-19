@@ -42,8 +42,6 @@ en:
       heals: "Heals %{amount}"
       aids: "+%{amount} to one roll"
   game_sessions:
-    setup:
-      bond: Your hero's bond
     closing:
       writing_the_ending: The narrator is writing the ending
     ending:

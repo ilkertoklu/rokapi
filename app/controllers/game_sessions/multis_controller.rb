@@ -24,6 +24,6 @@ class GameSessions::MultisController < ApplicationController
 
   private
     def game_session_params
-      params.expect(game_session: [ :card, :tone, :length, :bond ])
+      params.expect(game_session: [ :card, :tone, :length ])
     end
 end

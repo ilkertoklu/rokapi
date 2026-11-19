@@ -14,7 +14,7 @@ module GameSession::Rematchable
 
   def start_rematch(by:)
     with_lock do
-      rematch || create_rematch!(creator: by, surprise: true, tone: tone, length: length, locale: locale, bond: GameSession::Bond.keys.sample, room: true).tap do |room|
+      rematch || create_rematch!(creator: by, surprise: true, tone: tone, length: length, locale: locale, room: true).tap do |room|
         party.reject(&:departed?).each { |player| room.players.create!(user: player.user) unless player.user == by }
       end
     end

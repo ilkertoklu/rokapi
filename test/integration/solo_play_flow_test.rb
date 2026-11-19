@@ -8,8 +8,8 @@ class SoloPlayFlowTest < ActionDispatch::IntegrationTest
   end
 
   test "playing a solo adventure from setup to victory" do
-    game_session = start_playing(bond: "oath")
-    assert_equal "oath", game_session.bond.to_s
+    game_session = start_playing
+    assert game_session.bond.present?
 
     stub_llm(plot_for(game_session).to_json, offering(title: "The Mill", choices: moves), PROSE) { perform_enqueued_jobs }
 
@@ -197,9 +197,10 @@ class SoloPlayFlowTest < ActionDispatch::IntegrationTest
         { label: "Ask Bera about the wheel", stat: "charisma", risk: { kind: "bane", name: "Shaken" } } ]
     end
 
-    def start_playing(card: "fishing_village missing_child weather_reader", bond: "debt")
-      post game_sessions_solo_path, params: { game_session: { card:, tone: "balanced", length: "short", bond: } }
+    def start_playing(card: "fishing_village missing_child weather_reader")
+      post game_sessions_solo_path, params: { game_session: { card:, tone: "balanced", length: "short" } }
       game_session = users(:sevval).game_sessions.sole
+      game_session.update! bond: "debt"
 
       post game_session_character_path(game_session), params: {
         character: { race: "elf", klass: "warrior", background: "traveler", stats: Character::Klass.fetch("warrior").suggested_stats }

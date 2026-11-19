@@ -38,6 +38,13 @@ class GameSessionTest < ActiveSupport::TestCase
     assert_includes game_session.card.trouble.twists, game_session.twist
   end
 
+  test "a new game is dealt its opening hero's bond, never the chosen one for a mystery" do
+    bonds = 30.times.map { GameSession.create!(creator: users(:ilker), card: "mining_town dry_well indebted_smith").bond.key }
+
+    assert_operator bonds.uniq.size, :>, 1
+    assert_not_includes bonds, "chosen"
+  end
+
   test "every trouble turns on twists that exist, and every twist fits some trouble" do
     twists = GameSession::Trouble.all.flat_map(&:twists)
 

@@ -42,8 +42,6 @@ tr:
       heals: "%{amount} can verir"
       aids: "Bir zara +%{amount}"
   game_sessions:
-    setup:
-      bond: Kahramanının bağı
     closing:
       writing_the_ending: Anlatıcı sonu yazıyor
     ending:

@@ -4,7 +4,6 @@ require_relative "client"
 module Rokapi
   class CLI < Thor
     POLL_INTERVAL = 1
-    BONDS = %w[ debt loss oath hunted search home chosen ].freeze
     ROLL_TERMS = { "status_modifier" => "status", "item_modifier" => "aid", "edge_modifier" => "edges",
                    "standing_modifier" => "standing", "vigor" => "vigor" }.freeze
 
@@ -41,14 +40,12 @@ module Rokapi
       say "  surprise — a card drawn face down"
       say "TONES (--tone): #{catalog["tones"].map { |tone| tone["key"] }.join(", ")}"
       say "LENGTHS (--length): #{catalog["lengths"].map { |length| "#{length["key"]} (#{length["scenes"]} scenes)" }.join(", ")}"
-      say "BONDS (--bond): #{BONDS.join(", ")}"
     end
 
     desc "new", "Start a solo game"
     option :card, default: "1", desc: "Position of the card to play from a fresh hand, or surprise"
     option :tone, default: "balanced"
     option :length, default: "medium"
-    option :bond, default: "debt", enum: BONDS, desc: "What ties the opening hero to the story"
     def new
       adopt act(:post, "/game_sessions/solo.json", game_session: setup("solo"))
 
@@ -60,7 +57,6 @@ module Rokapi
     option :card, default: "1", desc: "Position of the card to play from a fresh hand, or surprise"
     option :tone, default: "balanced"
     option :length, default: "medium"
-    option :bond, default: "debt", enum: BONDS, desc: "What ties the opening hero to the story"
     def multi
       response = act(:post, "/game_sessions/multi.json", game_session: setup("multi"))
       adopt response
@@ -233,7 +229,7 @@ module Rokapi
       end
 
       def setup(mode)
-        { card: card_key(mode), tone: options[:tone], length: options[:length], bond: options[:bond] }
+        { card: card_key(mode), tone: options[:tone], length: options[:length] }
       end
 
       def card_key(mode)

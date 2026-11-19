@@ -7,6 +7,7 @@ module GameSession::Dealt
     validates :figure, inclusion: { in: GameSession::Figure.keys }, on: :create
 
     before_validation :deal_card, on: :create, unless: :place?
+    before_validation :deal_bond, on: :create, unless: :bond?
     before_validation :steer_clear_of_mystery, on: :create, if: -> { bond&.chosen? }
     before_validation :draw_cards, on: :create
   end
@@ -35,6 +36,10 @@ module GameSession::Dealt
   private
     def deal_card
       self.place, self.trouble, self.figure = GameSession::Card.deal(1, to: creator, except: bond&.chosen? ? %w[mystery] : []).first.keys
+    end
+
+    def deal_bond
+      self.bond = GameSession::Bond.keys.reject { it == "chosen" && GameSession::Trouble[trouble]&.genre == "mystery" }.sample
     end
 
     def steer_clear_of_mystery

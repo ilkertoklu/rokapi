@@ -115,7 +115,7 @@ class GameSession::PlottedTest < ActiveSupport::TestCase
 
   private
     def unplotted_game(card: "fishing_village missing_child weather_reader")
-      GameSession.create!(creator: users(:ilker), length: "short", card:)
+      GameSession.create!(creator: users(:ilker), length: "short", card:, bond: "debt")
     end
 
     def assert_plot_valid(game, **options)
