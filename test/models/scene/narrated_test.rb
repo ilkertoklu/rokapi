@@ -23,6 +23,8 @@ class Scene::NarratedTest < ActiveSupport::TestCase
     assert_equal "none", telling["tool_choice"].to_s
     assert_equal offer["instructions"], telling["instructions"], "the prefix stays the same for the cache"
     assert_match "At the heart of it: Tamsin", offer["instructions"]
+    assert_match "It runs through Bera: they shared a cell in the keep", offer["instructions"]
+    assert_match "only when a scene's job says so: carry the debt to the keep", offer["instructions"]
     assert_match "Ilker's turn. 31/31 health", offer["input"].last["content"]
     assert_equal %w[user assistant tool assistant], @game.reload.conversation.messages.order(:id).pluck(:role)
     assert_equal 2, @game.usages.count

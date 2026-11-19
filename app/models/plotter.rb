@@ -30,13 +30,15 @@ class Plotter < RubyLLM::Agent
         description: "The few people the story needs, who want things from one another, the person at the heart of it among them." do
         object do
           string :name
+          string :role, description: "Who they are to the place or to the heroes, in a few words: the ferryman, the steward's daughter."
           string :wants
           string :fears
           string :manner, description: "How they come across in a scene: the way they talk and one thing they do, in a few words."
         end
       end
       object :tie, description: "How the story touches the opening hero's bond." do
-        string :who, description: "The person in the cast it runs through, exactly as in the cast; not the person at the heart of it. They stand with the heroes from the start."
+        string :who, description: "The person in the cast it runs through, exactly as in the cast; not the person at the heart of it. They stand with the heroes from the start. If the bond is someone the hero seeks or flees, it runs through someone who leads to them, never that person."
+        string :known, description: "How the opening hero and this person know each other, in one plain sentence the hero could be told: where they met and what passed between them. A stranger to the place can know them from the road or from before."
         string :asks, description: "What it asks of the hero: something they can promise or begin early, and only pay at the showdown."
       end
       string :heart, description: "The name of the person at the heart of it, exactly as in the cast."

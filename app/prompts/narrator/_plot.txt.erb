@@ -1,5 +1,6 @@
 Opening: <%= game.opening %>
-<%= game.opening_hero.character&.name || game.opening_hero.name %> <%= game.bond.text(locale: game.locale) %>: through <%= game.tie_who %>, <%= game.tie.to_h["asks"] %>
+<% hero = game.opening_hero.character&.name || game.opening_hero.name %><%= hero %> <%= game.bond.text(locale: game.locale) %>. It runs through <%= game.tie_who %>: <%= game.tie.to_h["known"] %>
+What it will ask of <%= hero %>, only when a scene's job says so: <%= game.tie.to_h["asks"] %>
 At the heart of it: <%= game.heart %>
 <% if game.surface.present? %>Surface: <%= game.surface %>
 Truth: <%= game.truth %>
@@ -10,7 +11,7 @@ Doubts:
 Places:
 <% game.places.to_a.each do |place| %>- <%= place["name"] %>: <%= place["feature"] %>
 <% end %>Cast:
-<% game.cast.to_a.each do |person| %>- <%= person["name"] %>. Wants: <%= person["wants"] %>. Fears: <%= person["fears"] %>. Manner: <%= person["manner"] %>.
+<% game.cast.to_a.each do |person| %>- <%= [ person["name"], person["role"] ].compact_blank.join(", ") %>. Wants: <%= person["wants"] %>. Fears: <%= person["fears"] %>. Manner: <%= person["manner"] %>.
 <% end %>The clock:
 <% game.clock.to_a.each.with_index(1) do |step, n| %><%= n %>. <%= step %>
 <% end %>Reversals:

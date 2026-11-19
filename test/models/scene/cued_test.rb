@@ -3,8 +3,11 @@ require "test_helper"
 class Scene::CuedTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
 
-  test "the opening sets the trouble on the opening hero, and a chosen one shows their gift" do
-    assert_match "as it reaches Ilker, with one of the cast there; Ilker's reason to see it through is their bond", solo_game.current_scene.beat
+  test "the opening first tells where the hero is and why, shows the bond without its ask, and a chosen one shows their gift" do
+    beat = solo_game.current_scene.beat
+
+    assert_match "open on where Ilker is and why they came", beat
+    assert_match "Ilker's bond shows through the person it runs through and how the two know each other, and what it asks waits for its own scene", beat
     assert_match "the gift shows itself", solo_game(bond: "chosen").current_scene.beat
   end
 
