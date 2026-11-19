@@ -23,6 +23,8 @@ module Rokapi
     #
     config.i18n.available_locales = %i[ en tr ]
     config.i18n.default_locale = :en
+    # mission_control-jobs limits locales to :en during its requests, so a lazy first load there drops :tr
+    config.after_initialize { I18n.eager_load! }
 
     config.mission_control.jobs.base_controller_class = "ActionController::Base"
 
