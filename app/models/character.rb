@@ -39,7 +39,7 @@ class Character < ApplicationRecord
   end
 
   def identity
-    race, klass, background = traits.map { it.label(locale: game_session.locale).downcase }
+    race, klass, background = traits.map { it.label(locale: game_session.locale).downcase(*(:turkic if game_session.locale == "tr")) }
     "#{race} #{klass} (background: #{background})"
   end
 

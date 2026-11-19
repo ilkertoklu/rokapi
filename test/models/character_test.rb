@@ -68,7 +68,7 @@ class CharacterTest < ActiveSupport::TestCase
 
     assert_equal [ "Şifa iksiri" ], character.items.pluck(:name)
     assert_equal I18n.t("character.gear.healing_potion.name", locale: :tr), character.items.first.name
-    assert_match "(background:", character.identity
+    assert_equal "insan şifacı (background: asker)", character.identity
   end
 
   test "a hero is named after their player" do
