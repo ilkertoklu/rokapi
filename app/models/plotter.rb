@@ -2,7 +2,7 @@ class Plotter < RubyLLM::Agent
   model "gpt-6.1-sol"
   inputs :game_session
   thinking effort: :low
-  max_output_tokens 5000
+  max_output_tokens 4000
   provider_options service_tier: "priority"
 
   schema -> {
