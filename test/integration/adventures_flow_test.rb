@@ -148,15 +148,8 @@ class AdventuresFlowTest < ActionDispatch::IntegrationTest
     assert_select ".adventure__scene", count: 4
   end
 
-  test "home links to the shelf only once an adventure is finished" do
-    sign_in_as users(:ilker)
-    get root_path
-    assert_select "a[href=?]", my_adventures_path, text: "My adventures"
-
+  test "the shelf is reached from the profile" do
     sign_in_as users(:sevval)
-    get root_path
-    assert_select "a[href=?]", my_adventures_path, count: 0
-
     get my_profile_path
     assert_select "a.menu-row[href=?]", my_adventures_path, text: /My adventures/
 

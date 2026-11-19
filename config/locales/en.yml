@@ -566,7 +566,6 @@ en:
       resume: Resume adventure
       start: Start a new adventure
       join: Join with a code
-      adventures: My adventures
 
   login_code_mailer:
     code:

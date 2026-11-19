@@ -18,8 +18,6 @@ class AdventuresTest < ApplicationSystemTestCase
 
   test "reading finished adventures again from the profile" do
     sign_in_as users(:ilker)
-    assert_link "My adventures", href: my_adventures_path
-
     find(".profile__badge").click
     within(".account") { click_on "My adventures" }
     assert_selector ".page-head h1", text: "My adventures"
@@ -41,10 +39,8 @@ class AdventuresTest < ApplicationSystemTestCase
     assert_selector ".roster__member", text: "Deniz"
   end
 
-  test "the shelf is a row on the profile, and on home only once an adventure is finished" do
+  test "the shelf is a row on the profile" do
     sign_in_as users(:sevval)
-    assert_no_link "My adventures"
-
     find(".profile__badge").click
     click_on "My adventures"
     assert_text "Adventures you finish are kept here to read again."
