@@ -5,6 +5,12 @@ class Plotter < RubyLLM::Agent
   max_output_tokens 4000
   provider_options service_tier: "priority"
 
+  def mend(problems, fields)
+    @whole ||= chat.schema
+    with_schema fields ? @whole.merge(schema: @whole[:schema].merge(properties: @whole[:schema][:properties].slice(*fields.map(&:to_sym)), required: fields)) : @whole
+    ask(RubyLLM.render_prompt("plotter/mend", problems:, fields:)).parsed
+  end
+
   schema -> {
     genre = game_session.genre
     length = game_session.length

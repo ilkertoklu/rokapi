@@ -46,11 +46,64 @@ class GameSession::PlottedTest < ActiveSupport::TestCase
     assert_equal [ "Sela" ] * 2, game.pressures.pluck("who")
   end
 
-  test "a plot that does not hold together is refused and not kept" do
+  test "a plot that does not hold is mended whole in the same conversation, and refused if it never holds" do
     game = unplotted_game
+    flawed = plot_for(game, heart: "Bera").to_json
 
-    assert_raises(ActiveRecord::RecordInvalid) { stub_llm(plot_for(game, heart: "Bera").to_json) { game.plot_story } }
+    assert_raises(ActiveRecord::RecordInvalid) { stub_llm(flawed, flawed, flawed) { game.plot_story } }
     assert_not game.reload.plot?
+
+    mend = ScriptedReplies.requests.second
+    assert_match "neither the one the bond runs through", mend["input"].last["content"].to_s
+    assert_match "Write the whole plot again", mend["input"].last["content"].to_s
+    assert_includes mend["input"].pluck("role"), "assistant"
+    assert_includes mend.dig("text", "format", "schema", "properties").keys, "title"
+  end
+
+  test "a missing doubt is mended alone, and the rest of the plot is kept" do
+    game = unplotted_game(card: "mining_town dry_well indebted_smith")
+    ready_hero game.host
+    plot = plot_for(game)
+    doubts = plot["doubts"]
+
+    judging_heart("Tamsin", "Sela") do
+      stub_llm(plot.merge("doubts" => doubts.drop(1)).to_json, { "doubts" => doubts }.to_json) { game.plot_story }
+    end
+
+    assert_equal doubts, game.reload.doubts
+    assert_equal plot["title"], game.plot_title
+    assert_equal [ "doubts" ], ScriptedReplies.requests.second.dig("text", "format", "schema", "properties").keys
+  end
+
+  test "a placeholder in the cast is dropped, and a cast left short is mended alone" do
+    game = unplotted_game(card: "mining_town dry_well indebted_smith")
+    ready_hero game.host
+    short = plot_for(game, cast: %w[Bera Oren Tamsin])
+    short["cast"] << { "name" => "omit", "role" => "", "wants" => "", "fears" => "", "manner" => "" }
+    short["doubts"] << { "who" => "omit", "seen" => "" }
+    full = plot_for(game)
+
+    judging_heart("Tamsin", "Sela") do
+      stub_llm(short.to_json, full.slice("cast", "doubts").to_json) { game.plot_story }
+    end
+
+    assert_equal %w[Bera Oren Sela Tamsin], game.reload.cast_names.sort
+    mend = ScriptedReplies.requests.second
+    assert_equal %w[cast doubts], mend.dig("text", "format", "schema", "properties").keys.sort
+    assert_match "The cast has 3 people", mend["input"].last["content"].to_s
+  end
+
+  test "edges that leave the heart hidden are rewritten, and only the edges" do
+    game = unplotted_game(card: "mining_town dry_well indebted_smith")
+    ready_hero game.host
+
+    calls = judging_heart("Sela", "Tamsin", "Sela") do
+      stub_llm(plot_for(game).to_json, { "edges" => [ "sharp 1", "sharp 2", "sharp 3" ] }.to_json) { game.plot_story }
+    end
+
+    assert_equal [ "sharp 1", "sharp 2", "sharp 3" ], game.reload.edges
+    assert_equal 3, calls.size
+    assert_match "still settles on Sela, not Tamsin", ScriptedReplies.requests.second["input"].last["content"].to_s
   end
 
   test "a plot holds its fields, its sizes and its names together" do
@@ -114,13 +167,16 @@ class GameSession::PlottedTest < ActiveSupport::TestCase
     assert_equal({ "name" => "Bera", "role" => "a miller", "manner" => "curt" }, with_edges[:cast].first, "players learn who people are, so the judge does too")
   end
 
-  test "a mystery solved without its edges is refused" do
+  test "a mystery solved without its edges is mended, and refused if it stays that easy" do
     game = unplotted_game(card: "mining_town dry_well indebted_smith")
+    plot = plot_for(game)
+    blurred = plot.slice("surface", "cover", "doubts").to_json
 
     assert_raises(GameSession::Unsolvable) do
-      judging_heart("Tamsin", "Tamsin") { stub_llm(plot_for(game).to_json) { game.plot_story } }
+      judging_heart(*[ "Tamsin" ] * 6) { stub_llm(plot.to_json, blurred, blurred) { game.plot_story } }
     end
     assert_not game.reload.plot?
+    assert_equal %w[cover doubts surface], ScriptedReplies.requests.second.dig("text", "format", "schema", "properties").keys.sort
   end
 
   test "narrating the first scene plots the story first when the plot job gave up" do
