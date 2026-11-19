@@ -19,7 +19,6 @@
           <%= form.radio_button :card, card.key, checked: card == cards.first, class: "visually-hidden", data: { action: "hand#bring" } %>
           <span class="fate-card__place"><%= card.place.text %></span>
           <span class="fate-card__trouble"><%= card.trouble.text %></span>
-          <span class="fate-card__figure"><%= card.figure.text %></span>
         </label>
       <% end %>
 

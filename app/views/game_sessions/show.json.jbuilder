@@ -8,7 +8,6 @@ unless @game_session.surprise?
   json.card do
     json.place @game_session.card.place.text
     json.trouble @game_session.card.trouble.text
-    json.figure @game_session.card.figure.text
   end
 end
 

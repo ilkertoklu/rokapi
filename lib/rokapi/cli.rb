@@ -244,7 +244,7 @@ module Rokapi
       end
 
       def describe(card)
-        card.values_at("place", "trouble", "figure").join(" · ")
+        card.values_at("place", "trouble").join(" · ")
       end
 
       def character_catalog

@@ -16,7 +16,6 @@ class LobbyFlowTest < ActionDispatch::IntegrationTest
     assert_select ".room-code__digits", text: "4821"
     assert_select ".lobby__quest h1", text: "A fog-bound fishing village"
     assert_select ".lobby__quest p", text: "A child went out at dusk and has not come back"
-    assert_select ".lobby__quest p", text: "An old weather-reader who pleases no one"
     assert_select ".lobby__quest-meta", text: "2 players · ~15 min · balanced tone"
     assert_select ".lobby__players-head span", text: "2 / 2"
     assert_select ".lobby__players-head .visually-hidden", text: "2 of 2 players"

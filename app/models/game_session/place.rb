@@ -12,26 +12,26 @@ class GameSession::Place < Data.define(:key, :troubles, :figures)
           gravedigger ]
     ],
     mining_town: [
-      %w[ escaped_killer siege wildfire before_the_snows debt_buyer mine_collapse
+      %w[ escaped_killer siege wildfire debt_buyer mine_collapse
           missing_child dry_well called_debt fever missing_healer set_fire beast_returns stolen_stores empty_strongbox
           false_accusation rival_claim cut_off broken_truce ],
       %w[ indebted_smith young_guard ambitious_clerk lonely_moneylender doubted_healer selling_innkeeper gravedigger
           path_child greedy_bridgekeeper ]
     ],
     river_ferry: [
-      %w[ river_serpent bounty_hunted flood_rising bandit_toll hanging_judge press_ganged drowned_watchman
+      %w[ river_serpent bounty_hunted flood_rising bandit_toll drowned_watchman
           missing_child riders_coming called_debt beast_returns kidnapped broken_wedding lost_messenger
           false_accusation rival_claim cut_off unlit_beacon broken_truce ],
       %w[ greedy_bridgekeeper weary_smuggler selling_innkeeper path_child old_captain young_guard weather_reader ]
     ],
     steppe_camp: [
-      %w[ wolf_pack night_stalker wildfire bandit_toll before_the_snows sold_away
+      %w[ wolf_pack night_stalker bandit_toll before_the_snows sold_away
           missing_child dry_well riders_coming broken_truce fever missing_healer unlit_beacon beast_returns kidnapped
           stolen_stores broken_wedding witch_bargain rival_claim ],
       %w[ old_hunter weather_reader path_child stable_hand unwilling_heir doubted_healer unknown_bard exiled_noble ]
     ],
     charcoal_camp: [
-      %w[ wolf_pack wildfire bandit_toll sold_away
+      %w[ before_the_snows wolf_pack wildfire bandit_toll sold_away
           missing_child called_debt fever set_fire beast_returns kidnapped witch_bargain false_accusation rival_claim
           cut_off ],
       %w[ old_hunter path_child hermit weary_smuggler weather_reader doubted_healer hiding_apprentice unwilling_heir ]
@@ -39,14 +39,14 @@ class GameSession::Place < Data.define(:key, :troubles, :figures)
     border_fort: [
       %w[ escaped_killer siege escort_witness usurper hanging_judge
           riders_coming stolen_seal broken_truce fever missing_healer kidnapped stolen_stores empty_strongbox
-          lost_messenger false_accusation rival_claim cut_off unlit_beacon ],
+          lost_messenger false_accusation cut_off unlit_beacon ],
       %w[ young_guard old_captain stable_hand ambitious_clerk exiled_noble doubted_healer weary_smuggler unknown_bard
           indebted_smith greedy_bridgekeeper ]
     ],
     city_docks: [
-      %w[ bounty_hunted escort_witness usurper debt_buyer smuggler_king sold_away press_ganged drowned_watchman
-          missing_child stolen_seal called_debt fever kidnapped stolen_stores broken_wedding empty_strongbox
-          lost_messenger false_accusation rival_claim set_fire ],
+      %w[ bounty_hunted escort_witness debt_buyer smuggler_king press_ganged drowned_watchman
+          missing_child stolen_seal called_debt fever kidnapped broken_wedding empty_strongbox
+          lost_messenger false_accusation set_fire ],
       %w[ weary_smuggler lonely_moneylender old_captain ambitious_clerk path_child selling_innkeeper young_guard
           exiled_noble unknown_bard indebted_smith ]
     ],
@@ -57,26 +57,26 @@ class GameSession::Place < Data.define(:key, :troubles, :figures)
       %w[ hermit path_child weary_smuggler ambitious_clerk hiding_apprentice doubted_healer ]
     ],
     lighthouse_rock: [
-      %w[ cure_beyond smuggler_king shipwreck forged_will
+      %w[ shipwreck forged_will
           dry_well fever missing_healer unlit_beacon beast_returns stolen_stores witch_bargain lost_messenger
           false_accusation cut_off ],
       %w[ weather_reader old_captain hermit weary_smuggler unwilling_heir ]
     ],
     merchant_ship: [
-      %w[ escort_witness smuggler_king shipwreck press_ganged forged_will
-          dry_well called_debt fever missing_healer beast_returns kidnapped empty_strongbox false_accusation ],
+      %w[ escort_witness shipwreck press_ganged forged_will
+          dry_well called_debt fever missing_healer beast_returns kidnapped false_accusation ],
       %w[ old_captain weary_smuggler lonely_moneylender ambitious_clerk exiled_noble doubted_healer unknown_bard
           weather_reader ]
     ],
     snowbound_pass: [
-      %w[ wolf_pack bounty_hunted cure_beyond before_the_snows
+      %w[ wolf_pack bounty_hunted cure_beyond
           missing_child riders_coming stolen_seal fever missing_healer unlit_beacon beast_returns kidnapped
           stolen_stores lost_messenger false_accusation cut_off ],
       %w[ old_hunter selling_innkeeper weather_reader young_guard path_child exiled_noble weary_smuggler stable_hand
           doubted_healer unknown_bard ]
     ],
     cliff_monastery: [
-      %w[ night_stalker siege cure_beyond stolen_relic usurper
+      %w[ night_stalker siege cure_beyond stolen_relic
           missing_child stolen_seal fever missing_healer unlit_beacon set_fire kidnapped witch_bargain lost_messenger
           false_accusation cut_off ],
       %w[ doubting_novice hermit hiding_apprentice doubted_healer ambitious_clerk exiled_noble unwilling_heir
@@ -97,13 +97,13 @@ class GameSession::Place < Data.define(:key, :troubles, :figures)
     ],
     buried_tunnels: [
       %w[ escaped_killer stolen_relic smuggler_king mine_collapse
-          missing_child fever beast_returns kidnapped stolen_stores lost_messenger false_accusation rival_claim
+          fever beast_returns kidnapped lost_messenger false_accusation
           cut_off ],
       %w[ path_child weary_smuggler hiding_apprentice hermit gravedigger exiled_noble last_of_the_house ]
     ],
     tanners_quarter: [
       %w[ night_stalker flood_rising debt_buyer hanging_judge forged_will
-          missing_child dry_well called_debt fever missing_healer kidnapped stolen_stores broken_wedding
+          missing_child dry_well called_debt fever missing_healer kidnapped broken_wedding
           empty_strongbox false_accusation rival_claim set_fire ],
       %w[ unwilling_heir lonely_moneylender indebted_smith ambitious_clerk path_child doubted_healer gravedigger
           unknown_bard last_of_the_house young_guard ]
@@ -111,12 +111,12 @@ class GameSession::Place < Data.define(:key, :troubles, :figures)
     keep_kitchens: [
       %w[ night_stalker siege usurper forged_will
           missing_child dry_well riders_coming stolen_seal broken_truce fever kidnapped stolen_stores broken_wedding
-          empty_strongbox witch_bargain false_accusation set_fire ],
+          empty_strongbox false_accusation set_fire ],
       %w[ stable_hand young_guard ambitious_clerk unwilling_heir unknown_bard doubted_healer hiding_apprentice
           path_child ]
     ],
     frozen_lake_lodge: [
-      %w[ wolf_pack river_serpent cure_beyond before_the_snows drowned_watchman
+      %w[ wolf_pack cure_beyond
           missing_child fever missing_healer unlit_beacon beast_returns kidnapped stolen_stores witch_bargain
           lost_messenger false_accusation cut_off ],
       %w[ old_hunter hermit weather_reader path_child exiled_noble unwilling_heir weary_smuggler doubted_healer ]
@@ -128,7 +128,7 @@ class GameSession::Place < Data.define(:key, :troubles, :figures)
           ambitious_clerk ]
     ],
     burial_mounds: [
-      %w[ wolf_pack wildfire stolen_relic forged_will
+      %w[ before_the_snows wolf_pack stolen_relic
           missing_child riders_coming broken_truce fever beast_returns kidnapped witch_bargain lost_messenger
           rival_claim ],
       %w[ old_hunter gravedigger hermit weather_reader last_of_the_house unwilling_heir path_child unknown_bard exiled_noble ]

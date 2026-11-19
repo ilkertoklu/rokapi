@@ -25,7 +25,7 @@ class JsonPlayFlowTest < ActionDispatch::IntegrationTest
     assert_equal 14, response.parsed_body["klasses"].find { it["key"] == "warrior" }["base_stats"]["strength"]
 
     get game_session_path(game_session), as: :json
-    assert_equal card.slice("place", "trouble", "figure"), response.parsed_body["card"]
+    assert_equal card.slice("place", "trouble"), response.parsed_body["card"]
     assert_nil response.parsed_body["character"]
     assert_not response.parsed_body["started"]
     assert_equal "character", response.parsed_body["step"]
