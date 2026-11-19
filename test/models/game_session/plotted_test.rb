@@ -111,6 +111,7 @@ class GameSession::PlottedTest < ActiveSupport::TestCase
     assert_equal [ "edge 1", "edge 2", "edge 3" ], with_edges[:edges]
     assert_not without.key?(:edges)
     assert_not with_edges.key?(:truth)
+    assert_equal({ "name" => "Bera", "role" => "a miller", "manner" => "curt" }, with_edges[:cast].first, "players learn who people are, so the judge does too")
   end
 
   test "a mystery solved without its edges is refused" do

@@ -78,7 +78,7 @@ module GameSession::Plotted
     end
 
     def solvable?
-      seen = { surface:, doubts:, turns: reversals.pluck("what"), cast: cast.map { it.slice("name", "manner") } }
+      seen = { surface:, doubts:, turns: reversals.pluck("what"), cast: cast.map { it.slice("name", "role", "manner") } }
       heart_found?(seen.merge(edges:)) && !heart_found?(seen)
     end
 
