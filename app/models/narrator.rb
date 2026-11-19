@@ -13,5 +13,6 @@ class Narrator < RubyLLM::Agent
   tools { [ OfferChoices.new(scene) ] }
   tool_options calls: :one
   thinking effort: :low
+  provider_options service_tier: "priority"
   caching { { key: "game-#{chat.game_session_id}" } }
 end

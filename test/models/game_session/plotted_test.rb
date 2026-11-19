@@ -36,6 +36,16 @@ class GameSession::PlottedTest < ActiveSupport::TestCase
     assert_equal [ "Thinking the story through", "Preparing the final reckoning", "Reading the story over" ], steps
   end
 
+  test "a name the plotter shortens or titles is read as the cast member it means" do
+    game = unplotted_game
+    ready_hero game.host
+
+    stub_llm(plot_for(game, heart: "Old Tamsin", pressures: [ { "who" => "Sela the Smith", "does" => "d", "needs" => "n" } ] * 2).to_json) { game.plot_story }
+
+    assert_equal "Tamsin", game.reload.heart
+    assert_equal [ "Sela" ] * 2, game.pressures.pluck("who")
+  end
+
   test "a plot that does not hold together is refused and not kept" do
     game = unplotted_game
 

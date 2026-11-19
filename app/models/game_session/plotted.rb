@@ -24,6 +24,7 @@ module GameSession::Plotted
       report :designing
       self.plot = Plotter.new(game_session: self).ask("Write the plot.") { |chunk| report_draft draft << chunk.content.to_s }.parsed
       report :reviewing
+      align_names
       validate! :plot
       raise Unsolvable if genre.mystery? && !solvable?
 
@@ -51,6 +52,14 @@ module GameSession::Plotted
 
   private
     def plot_later = GameSession::PlotJob.perform_later(self)
+
+    def align_names
+      names = cast_names
+      align = ->(name) { names.include?(name) || name.blank? ? name : names.select { it.include?(name) || name.include?(it) }.then { it.one? ? it.first : name } }
+
+      self.heart = align.(heart)
+      [ tie, *pressures, *reversals, *doubts ].each { it["who"] = align.(it["who"]) if it.is_a?(Hash) && it.key?("who") }
+    end
 
     def report_draft(draft)
       written = PLOT_STEPS.filter_map { |key, step| [ draft.rindex(%("#{key}":)), step ] if draft.include?(%("#{key}":)) }

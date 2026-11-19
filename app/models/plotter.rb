@@ -1,7 +1,9 @@
 class Plotter < RubyLLM::Agent
   model "gpt-6.1-sol"
   inputs :game_session
-  thinking effort: :medium
+  thinking effort: :low
+  max_output_tokens 5000
+  provider_options service_tier: "priority"
 
   schema -> {
     genre = game_session.genre

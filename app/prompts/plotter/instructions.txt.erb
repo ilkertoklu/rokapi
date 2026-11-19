@@ -17,6 +17,7 @@ These cards are a menu: join them through what people want and fear, and drop at
 Write every value in <%= I18n.t(:language_name, locale: game_session.locale) %>.
 Everything happens because someone wants or fears something.
 The plot holds what has happened and what people want, never what the heroes will do.
+Keep every value to the fewest words that carry it: one sentence, two only where a field asks for two things. The game master fills in the rest.
 <% if game_session.bond.home? %>The hero who opens the story was born <%= game_session.genre.route? ? "at the road's end and is going home after years away: home is the last place on the road, the last turn brings them home, and the rest of the story, the showdown too, happens there" : "here and has been away for years" %>: home and some of the cast knew them once and may not know them again at first, and what changed while they were gone is part of the trouble. Where the opening speaks of a newcomer, read the hero coming home. The other heroes are strangers: name none, and give none a past here.
 <% else %>The heroes are strangers to the place: name none, and give none a past here beyond the opening hero's bond.
 <% end %>The hero who opens the story <%= game_session.bond.text(locale: :en) %>; someone in the cast is tied to it.
