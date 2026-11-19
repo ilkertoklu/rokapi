@@ -7,7 +7,7 @@ class Character < ApplicationRecord
   has_many :items, -> { order(:id) }, dependent: :delete_all
   has_many :status_effects, -> { order(:id) }, dependent: :delete_all
 
-  delegate :game_session, :user, :name, :initial, to: :player
+  delegate :game_session, :user, :initial, to: :player
 
   attribute :race, default: "human"
   attribute :klass, default: "warrior"
@@ -22,6 +22,7 @@ class Character < ApplicationRecord
   validate :stats_match_allocation
 
   before_validation :derive_hp, on: :create
+  before_validation -> { self.name ||= player.name }, on: :create
   after_create :grant_starting_gear
   after_create_commit -> { broadcast_refresh_to game_session }
 
@@ -38,12 +39,8 @@ class Character < ApplicationRecord
   end
 
   def identity
-    race, klass, background = traits.map { it.label(locale: :en).downcase }
+    race, klass, background = traits.map { it.label(locale: game_session.locale).downcase }
     "#{race} #{klass} (background: #{background})"
-  end
-
-  def portrait
-    "#{name}, #{identity}, #{hp}/#{max_hp} health"
   end
 
   def starting_gear
@@ -51,10 +48,34 @@ class Character < ApplicationRecord
   end
 
   def sheet
-    carried = items.carried.map(&:summary)
-    effects = status_effects.map { |status| "#{status.name} (#{[ "#{format('%+d', status.modifier)} to rolls", status.expires_when ].compact.join(", ")})" }
+    Sheet.of(self)
+  end
 
-    "#{hp}/#{max_hp} health; carries #{carried.any? ? carried.join(", ") : "nothing"}; #{effects.any? ? "statuses: #{effects.join(", ")}" : "no statuses"}"
+  def fallen?
+    !hp.positive?
+  end
+
+  def rise
+    update! hp: (max_hp / 4.0).ceil
+  end
+
+  def apply(effects)
+    effects.each do |effect|
+      case effect["kind"]
+      when "harm" then adjust_hp(-effect["amount"])
+      when "lose_item" then lose_item effect["name"]
+      when "gain_item" then items.create! name: effect["name"], kind: effect["item"], hp_effect: effect["amount"]
+      when "bane" then gain_status name: effect["name"], modifier: effect["amount"], turns_left: Roll::Rules::STATUS_ROLLS
+      end
+    end
+  end
+
+  def tick_statuses
+    status_effects.each(&:tick)
+  end
+
+  def best_stat
+    stats.max_by { |_, value| value }.first
   end
 
   def bonus_for(stat_key)
@@ -85,6 +106,7 @@ class Character < ApplicationRecord
 
   def gain_status(name:, **attributes)
     status_effects.where(name: name).delete_all
+    status_effects.first.destroy! if status_effects.reload.size >= StatusEffect::LIMIT
     status_effects.create! name: name, **attributes
   end
 

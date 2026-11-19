@@ -1,0 +1,54 @@
+en:
+  roll:
+    grades:
+      success: SUCCESS
+  choice:
+    difficulties:
+      showdown: Showdown
+    risks:
+      health: "Risk: health"
+      bane: "Risk: %{name}"
+      lose_item: "Risk: lose %{name}"
+      standing: "Risk: %{name} turns against you"
+    rewards:
+      aid: "Win: %{name}"
+      heal: "Win: %{name}"
+      edge: "Win: an edge"
+      standing: "Win: %{name} at your side"
+  scene:
+    shaken: Shaken
+  rolls:
+    dice:
+      stakes: At stake
+      use_item: Use an item
+    effects:
+      harm: "−%{amount} health"
+      lose_item: "%{name} is lost"
+      gain_item: "%{name} gained"
+      bane: "%{name} (%{modifier}, two rolls)"
+      edge: An edge is won
+      clock: The trouble moves on
+      standing_with: "%{name} now stands with you"
+      standing_against: "%{name} now stands against you"
+      standing_neutral: "%{name} no longer stands with you"
+    terms:
+      statuses: statuses
+      aid: aid
+      edges: edges won
+      standings: allies
+      vigor: vigor
+  characters:
+    sheet:
+      heals: "Heals %{amount}"
+      aids: "+%{amount} to one roll"
+  game_sessions:
+    setup:
+      bond: Your hero's bond
+    closing:
+      writing_the_ending: The narrator is writing the ending
+    ending:
+      wrong_accusation: The wrong one
+    items:
+      uses:
+        use:
+          aid_ready: "+%{amount} to this roll"

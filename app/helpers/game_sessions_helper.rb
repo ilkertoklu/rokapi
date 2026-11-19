@@ -20,7 +20,7 @@ module GameSessionsHelper
 
     party = t("game_session.party", names: game_session.party.map(&:name).join(", ")) if game_session.multiplayer?
 
-    [ "#{game_session.current_scene.title} — #{outcome}", highlights, party ].compact.join("\n")
+    [ "#{game_session.title} — #{outcome}", highlights, party ].compact.join("\n")
   end
 
   def resume_summary(game_session)

@@ -74,7 +74,7 @@ class RecordFlowTest < ActionDispatch::IntegrationTest
     two = count_queries { get my_profile_path }
 
     3.times do |index|
-      game_session = GameSession.create!(creator: users(:ilker), max_players: 5)
+      game_session = GameSession.create!(creator: users(:ilker), room: true)
       game_session.players.create! user: users(:sevval)
       game_session.players.each { ready_warrior it }
       tell_adventure game_session, title: "Another #{index}", ended_at: index.hours.ago, turns: game_session.players.map { [ it, "Stop", "Press on", 9 ] }
@@ -82,7 +82,7 @@ class RecordFlowTest < ActionDispatch::IntegrationTest
 
     assert_equal two, count_queries { get my_profile_path }
     assert_select ".record__figure", text: /Adventures\s+5/
-    assert_equal empty + 5, two
+    assert_equal empty + 6, two
   end
 
   private

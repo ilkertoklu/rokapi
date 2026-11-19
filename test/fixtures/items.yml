@@ -1,23 +1,23 @@
 longsword:
   character: ilker_hero
   name: Longsword
-  kind: passive
+  kind: aid
+  hp_effect: 2
 
 healing_potion:
   character: ilker_hero
   name: Healing potion
-  kind: instant
+  kind: heal
   hp_effect: 7
-  uses_left: 1
 
 inn_ledger:
   character: ilker_hero
   name: Inn ledger
-  kind: quest
+  kind: aid
+  hp_effect: 2
 
 deniz_potion:
   character: deniz_hero
   name: Healing potion
-  kind: instant
+  kind: heal
   hp_effect: 7
-  uses_left: 1

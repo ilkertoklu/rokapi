@@ -1,0 +1,129 @@
+tr:
+  game_session:
+    genre:
+      mystery:
+        label: Gizem
+      hunt:
+        label: Av
+      rescue:
+        label: Kurtarma
+      defense:
+        label: Savunma
+      journey:
+        label: Yolculuk
+      foe:
+        label: Düşman
+    bond:
+      debt:
+        label: Borç
+        text: ödemediği bir borç taşıyor
+      loss:
+        label: Kayıp
+        text: kurtaramadığı birini kaybetti
+      oath:
+        label: Yemin
+        text: tutmadığı bir yemin etti
+      hunted:
+        label: Kovalanan
+        text: haksızlık ettiği biri tarafından kovalanıyor
+      search:
+        label: Arayış
+        text: giden birini arıyor
+      home:
+        label: Dönüş
+        text: yıllar sonra evine dönüyor
+      chosen:
+        label: Seçilmiş
+        text: bir çağdır görülmemiş bir yetenek taşıyor
+    motive:
+      love:
+        text: sevgi ve sevdiğini kaybetme korkusu
+      pride:
+        text: gurur ve adının çamura bulanmasına göz yummamak
+      grief:
+        text: giden birinin yası ve bu kaybın bir anlamı olsun isteği
+      loyalty:
+        text: belki bunu hak etmeyen birine sadakat
+      faith:
+        text: çok şey istese de bırakılmayan, daha büyük bir şeye inanç
+      shame:
+        text: eski bir hatanın utancı ve ortaya çıkma korkusu
+      revenge:
+        text: kimsenin hatırlamadığı eski bir haksızlığın intikamı
+      greed:
+        text: açgözlülük ve bu kez eli boş kalmayacağına dair inanç
+    showdown_kind:
+      fight:
+        text: bir dövüş
+      chase:
+        text: bir kovalamaca
+      judgment:
+        text: kalabalık önünde bir yargı
+      rescue_against_time:
+        text: zamana karşı bir kurtarma
+      bargain:
+        text: sözünü harfi harfine tutan eski bir şeyle pazarlık
+      stand:
+        text: gelenlere karşı direniş
+    strange:
+      none:
+        text: Tuhaf bir şey yok
+      old_magic:
+        text: Eski büyüden tek bir şey
+    low_point:
+      bond:
+        text: Bağ sınanıyor
+      dilemma:
+        text: İki iyi arasında zor bir seçim
+      cost:
+        text: Pahalıya patlayan bir zafer
+    trouble:
+      wolf_pack:
+        text: Yaralı bir kurdun önderlik ettiği sürü her gece ağıllara dalıyor ve dün gece bir çobanı aldı
+      escaped_killer:
+        text: Bir katil iki gece önce darağacına giderken kaçtı ve yakınlarda bir yerde
+      river_serpent:
+        text: Sudaki bir şey iki kayığı dibe çekti ve kayıklar üç gün sonra yine açılmak zorunda
+      night_stalker:
+        text: Bir şey kilitli ağıllardan hayvan alıyor ve izleri duvarın dibinde bitiyor
+      bounty_hunted:
+        text: Başına ödül konmuş biri yakınlarda görüldü ve onu arayan ödül avcıları iki gün sonra geliyor
+      flood_rising:
+        text: Irmak yükseliyor ve set bir gece daha yağmura dayanmaz
+      siege:
+        text: Bir ordu her yandan yolu kesti ve surların içindeki su azalıyor
+      wildfire:
+        text: Rüzgârla gelen bir orman yangını yarın gece evlere varacak
+      bandit_toll:
+        text: Haydutlar hafta sonuna kadar hasadın yarısını istedi; vermezlerse gelip hepsini alacaklar
+      escort_witness:
+        text: Bir tanık beş gün sonraki duruşmaya sağ salim yetişmeli ve biri onu susturmak istiyor
+      cure_beyond:
+        text: Hastalığın tek ilacı dağların ötesinde yetişiyor ve hastaların on günü var
+      before_the_snows:
+        text: Herkes ilk kar geçidi kapatmadan kışlağa geçmek zorunda
+      stolen_relic:
+        text: Çalınan bir kutsal emanet altı gün sonraki bayramdan önce sunağına dönmeli
+      usurper:
+        text: Kâhya hasat şöleninde beyin yerine oturmak niyetinde ve muhafızların yarısını satın aldı
+      debt_buyer:
+        text: Yeni gelen biri kasabadaki bütün borçları satın aldı ve ay sonunda hepsini isteyecek
+      smuggler_king:
+        text: Bir kaçakçı reisi vergi gemileri geldiğinde gümrük binasını yakmak niyetinde
+      hanging_judge:
+        text: Yeni bir yargıç ona karşı konuşan herkesi astırıyor ve sıradaki idam pazar günü
+      mine_collapse:
+        text: Bir tünel içinde madencilerle çöktü ve havaları üç gün yetmez
+      sold_away:
+        text: Genç bir çırak geçen bir kervana satıldı ve kervan dört gün sonra sınırı geçiyor
+      shipwreck:
+        text: Bir gemi kayalığa oturdu ve bir sonraki met, mürettebat hâlâ içindeyken onu parçalayacak
+      press_ganged:
+        text: Gençlerin yarısı zorla şafakta yola çıkacak bir savaş gemisine bindirildi
+      forged_will:
+        text: Yaşlı ustanın vasiyeti her şeyi bir yabancıya bırakıyor ve iki gün sonra okunacak
+      drowned_watchman:
+        text: Gece bekçisi sığ bir hendekte boğulmuş bulundu ve nöbetçiler düştüğünü söylüyor
+    figure:
+      old_hunter:
+        text: Hiç ıskalamamış ve ıskalayacağı günden korkan yaşlı bir avcı

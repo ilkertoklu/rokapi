@@ -5,8 +5,8 @@ class StatusEffectTest < ActiveSupport::TestCase
     @character = characters(:ilker_hero)
   end
 
-  test "a timed status counts down and expires" do
-    status = @character.status_effects.create! name: "Sure Grip", modifier: 1, turns_left: 2
+  test "a status counts down its rolls and expires" do
+    status = @character.status_effects.create! name: "Shaken", modifier: -1, turns_left: 2
 
     status.tick
     assert_equal 1, status.reload.turns_left
@@ -15,19 +15,11 @@ class StatusEffectTest < ActiveSupport::TestCase
     assert_not StatusEffect.exists?(status.id)
   end
 
-  test "a conditional status outlives the countdown" do
-    status = @character.status_effects.create! name: "Soaked Through", modifier: -2, expires_when: "until it dries"
-
-    status.tick
-
-    assert StatusEffect.exists?(status.id)
-    assert_equal "until it dries", status.duration_label
-  end
-
   test "statuses sum into the character's dice modifier" do
-    @character.status_effects.create! name: "Sure Grip", modifier: 1, turns_left: 2
-    @character.status_effects.create! name: "Dragging Leg", modifier: -2, expires_when: "until it eases"
+    @character.status_effects.create! name: "Shaken", modifier: -1, turns_left: 2
+    @character.status_effects.create! name: "Bruised", modifier: -2, turns_left: 1
 
-    assert_equal(-1, @character.status_modifier)
+    assert_equal(-3, @character.status_modifier)
+    assert_equal "Bruised (-2, 1 turn)", @character.status_effects.last.summary
   end
 end

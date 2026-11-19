@@ -6,7 +6,7 @@ class DesktopPlayTest < ApplicationSystemTestCase
     @game_session.update! started_at: Time.current
     @scene = @game_session.scenes.create! position: 1, active_player: players(:ilker_solo_host), state: :choosing,
       title: "The Old Inn", location: "Whitebend", narration: "Rain hammers the inn's shutters."
-    @scene.choices.create! label: "Force the cellar door", stat: "strength", modifier: 3, target: 12
+    @scene.choices.create! label: "Force the cellar door", stat: "strength", target: 10
     @scene.choices.create! label: "Listen at the door", stat: "wisdom", target: 10
   end
 
@@ -86,21 +86,9 @@ class DesktopPlayTest < ApplicationSystemTestCase
     send_keys :tab
     assert_selector "button:focus", text: "Roll the die"
     send_keys :enter
-    assert_text "The narrator is resolving the roll"
-
-    @scene.reload.roll.resolve resolution: "The door gives way.", effects: {}
-    assert_text "The door gives way."
+    assert_selector ".outcome__verdict"
     send_keys :tab
     assert_selector "button:focus", text: "Continue"
-    send_keys :enter
-    assert_no_text "The door gives way."
-
-    next_scene = @game_session.scenes.last
-    next_scene.choices.create! label: "Climb down to the cellar", stat: "agility", target: 10
-    next_scene.update! state: :choosing, title: "The Cellar", narration: "Cold air rises from below."
-    assert_text "Cold air rises from below."
-    send_keys :tab
-    assert_selector ".choice:focus", text: "Climb down to the cellar"
   end
 
   test "starting an adventure from the keyboard" do
@@ -139,17 +127,8 @@ class DesktopPlayTest < ApplicationSystemTestCase
     send_keys "1"
     assert_selector ".dice__prompt", text: "Slip past the harbour guards"
     send_keys :enter
-    assert_text "The narrator is resolving the roll"
-
-    scene.reload.roll.resolve resolution: "The guards never look up.", effects: {}
-    assert_text "The guards never look up."
-    send_keys :enter
-    assert_no_text "The guards never look up."
-
-    next_scene = game_session.scenes.last
-    next_scene.choices.create! label: "Board the smuggler's boat", stat: "agility", target: 10
-    next_scene.update! state: :choosing, title: "The Pier", narration: "A lantern swings at the end of the pier."
-    assert_text "A lantern swings at the end of the pier."
+    assert_selector ".outcome__verdict"
+    assert_button "Continue"
   end
 
   test "Enter readies the character from the stepper that spent the last point" do
@@ -177,10 +156,10 @@ class DesktopPlayTest < ApplicationSystemTestCase
     page.current_window.resize_to 1280, 800
     visit game_session_path(@game_session)
 
-    send_keys :tab
+    tab_to ".sheet .inventory__use"
     assert_selector ".sheet button:focus", text: "Use"
-    @scene.roll.resolve resolution: "The door gives way.", effects: {}
-    assert_text "The door gives way."
+    @game_session.current_scene.update! title: "The Cellar", state: :choosing
+    assert_selector ".outcome__verdict"
     assert_selector ".sheet button:focus", text: "Use"
   end
 

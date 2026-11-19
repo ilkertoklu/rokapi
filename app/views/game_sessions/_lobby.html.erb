@@ -26,8 +26,8 @@
   <section>
     <header class="lobby__players-head">
       <h2 class="overline"><%= t(".players") %></h2>
-      <span aria-hidden="true"><%= party.size %> / <%= game_session.max_players %></span>
-      <span class="visually-hidden"><%= t(".seats", count: party.size, max: game_session.max_players) %></span>
+      <span aria-hidden="true"><%= party.size %> / <%= game_session.length.party %></span>
+      <span class="visually-hidden"><%= t(".seats", count: party.size, max: game_session.length.party) %></span>
     </header>
 
     <ol class="lobby__players">

@@ -3,6 +3,7 @@ require "application_system_test_case"
 class JoinRoomTest < ApplicationSystemTestCase
   test "fixing a mistyped code and joining" do
     room = game_sessions(:ilker_room)
+    room.update! length: "medium"
 
     visit new_login_code_path
     fill_in "Email", with: users(:sevval).email

@@ -1,22 +1,24 @@
-<%# locals: (scene:, party:) -%>
-<% roll = scene.chosen_choice&.roll %>
+<%# locals: (scene:, party:, closing:) -%>
+<% roll = scene.chosen_choice&.roll unless scene == closing %>
 <section class="adventure__scene">
   <header>
     <p class="adventure__place"><%= [ scene.counter, scene.location ].compact_blank.join(" · ") %></p>
     <h2><%= scene.heading %></h2>
   </header>
 
-  <% unless scene.finale? && roll.nil? %>
+  <% if scene.narration.present? %>
     <div class="narration__body">
-      <%= render "scenes/narration", scene: scene %>
+      <%= simple_format h(scene.narration) %>
     </div>
   <% end %>
 
-  <% if roll && !scene.finale? %>
+  <% if roll %>
     <%= render "rolls/move", roll: roll, party: party %>
 
-    <div class="narration__body">
-      <%= simple_format h(roll.resolution) %>
-    </div>
+    <% roll.effects.each do |effect| %>
+      <% if (line = effect_line(effect)) %>
+        <%= tag.p line, class: [ "outcome__effect", "outcome__effect--#{effect["kind"]}" ] %>
+      <% end %>
+    <% end %>
   <% end %>
 </section>

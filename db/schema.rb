@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_18_160000) do
   create_table "characters", force: :cascade do |t|
     t.string "background", null: false
     t.datetime "created_at", null: false
@@ -21,6 +21,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_090000) do
     t.string "race", null: false
     t.json "stats", null: false
     t.datetime "updated_at", null: false
+    t.string "name"
     t.index ["player_id"], name: "index_characters_on_player_id", unique: true
   end
 
@@ -28,12 +29,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_090000) do
     t.datetime "chosen_at"
     t.datetime "created_at", null: false
     t.string "label", null: false
-    t.integer "modifier", default: 0, null: false
     t.integer "scene_id", null: false
     t.string "stat", null: false
     t.integer "target", null: false
     t.datetime "updated_at", null: false
-    t.boolean "clue", default: false, null: false
+    t.string "risk_kind"
+    t.string "risk_name"
+    t.string "reward_kind"
+    t.string "reward_name"
     t.index ["scene_id"], name: "index_choices_on_chosen_scene", unique: true, where: "chosen_at IS NOT NULL"
     t.index ["scene_id"], name: "index_choices_on_scene_id"
   end
@@ -49,30 +52,35 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_090000) do
     t.string "tone", null: false
     t.datetime "updated_at", null: false
     t.string "code"
-    t.integer "max_players", default: 1, null: false
     t.integer "rematch_of_id"
-    t.string "title"
     t.string "place"
     t.string "trouble"
     t.string "figure"
     t.string "twist"
     t.boolean "surprise", default: false, null: false
-    t.text "plan"
+    t.json "plot"
+    t.string "motive"
+    t.string "showdown_kind"
+    t.string "strange"
+    t.string "low_point"
+    t.string "bond"
+    t.integer "clock_step", default: 0, null: false
+    t.json "standings", default: {}, null: false
+    t.integer "edges_won", default: 0, null: false
     t.index ["code"], name: "index_game_sessions_on_code", unique: true, where: "started_at IS NULL"
     t.index ["creator_id"], name: "index_game_sessions_on_creator_id"
     t.index ["rematch_of_id"], name: "index_game_sessions_on_rematch_of_id", unique: true
+    t.check_constraint "clock_step BETWEEN 0 AND 3", name: "game_sessions_clock_step_within_steps"
   end
 
   create_table "items", force: :cascade do |t|
     t.integer "character_id", null: false
     t.datetime "created_at", null: false
-    t.string "description"
     t.integer "hp_effect", default: 0, null: false
     t.string "kind", null: false
     t.string "name", null: false
     t.datetime "updated_at", null: false
     t.datetime "used_at"
-    t.integer "uses_left"
     t.index ["character_id"], name: "index_items_on_character_id"
   end
 
@@ -92,9 +100,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_090000) do
     t.boolean "cancelled", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "purpose", default: "narration", null: false
-    t.index ["game_session_id"], name: "index_narrator_conversations_on_game_session_id"
-    t.index ["game_session_id"], name: "index_narrator_conversations_on_game_session_id_narration", unique: true, where: "purpose = 'narration'"
+    t.index ["game_session_id"], name: "index_narrator_conversations_on_game_session_id", unique: true
     t.index ["ruby_llm_model_id"], name: "index_narrator_conversations_on_ruby_llm_model_id"
   end
 
@@ -112,6 +118,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_090000) do
     t.string "finish_reason"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "cache_ttl"
     t.index ["conversation_id"], name: "index_narrator_messages_on_conversation_id"
   end
 
@@ -229,12 +236,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_090000) do
     t.datetime "created_at", null: false
     t.json "effects"
     t.integer "player_id", null: false
-    t.text "resolution"
-    t.datetime "stalled_at"
     t.integer "status_modifier", default: 0, null: false
-    t.boolean "success", null: false
     t.datetime "updated_at", null: false
     t.integer "value", null: false
+    t.integer "modifier", default: 0, null: false
+    t.integer "item_modifier", default: 0, null: false
+    t.integer "edge_modifier", default: 0, null: false
+    t.integer "standing_modifier", default: 0, null: false
+    t.integer "vigor", default: 0, null: false
     t.index ["choice_id"], name: "index_rolls_on_choice_id", unique: true
     t.index ["player_id"], name: "index_rolls_on_player_id"
   end
@@ -254,6 +263,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_090000) do
     t.datetime "updated_at", null: false
     t.index ["provider", "provider_batch_id"], name: "index_ruby_llm_batches_on_provider_and_provider_batch_id", unique: true
     t.index ["status"], name: "index_ruby_llm_batches_on_status"
+  end
+
+  create_table "ruby_llm_mcp_credentials", force: :cascade do |t|
+    t.string "owner_type"
+    t.bigint "owner_id"
+    t.string "key", null: false
+    t.text "data"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_ruby_llm_mcp_credentials_on_key", unique: true
+    t.index ["owner_type", "owner_id"], name: "index_ruby_llm_mcp_credentials_on_owner"
   end
 
   create_table "ruby_llm_models", force: :cascade do |t|
@@ -277,6 +297,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_090000) do
     t.index ["provider"], name: "index_ruby_llm_models_on_provider"
   end
 
+  create_table "ruby_llm_provider_files", force: :cascade do |t|
+    t.string "blob_key", null: false
+    t.string "provider", null: false
+    t.string "account", null: false
+    t.text "file_id", null: false
+    t.datetime "expires_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["blob_key", "provider", "account"], name: "index_ruby_llm_provider_files_uniqueness", unique: true
+  end
+
   create_table "ruby_llm_tool_calls", force: :cascade do |t|
     t.string "message_type", null: false
     t.bigint "message_id", null: false
@@ -290,6 +321,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_090000) do
     t.json "arguments", default: {}
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.json "mcp_state"
+    t.json "mcp_result"
     t.index ["message_type", "message_id"], name: "index_ruby_llm_tool_calls_on_message_type_and_message_id"
     t.index ["name"], name: "index_ruby_llm_tool_calls_on_name"
     t.index ["result_type", "result_id"], name: "index_ruby_llm_tool_calls_on_result_type_and_result_id"
@@ -297,8 +330,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_090000) do
   end
 
   create_table "ruby_llm_usages", force: :cascade do |t|
-    t.string "chat_type", null: false
-    t.bigint "chat_id", null: false
+    t.string "chat_type"
+    t.bigint "chat_id"
     t.string "message_type"
     t.bigint "message_id"
     t.string "operation", null: false
@@ -318,17 +351,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_090000) do
     t.decimal "total_cost", precision: 16, scale: 10
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.json "server_tool_use"
+    t.string "owner_type"
+    t.bigint "owner_id"
     t.index ["chat_type", "chat_id"], name: "index_ruby_llm_usages_on_chat_type_and_chat_id"
     t.index ["message_type", "message_id"], name: "index_ruby_llm_usages_on_message_type_and_message_id"
+    t.index ["owner_type", "owner_id"], name: "index_ruby_llm_usages_on_owner"
     t.index ["status"], name: "index_ruby_llm_usages_on_status"
-    t.check_constraint "operation IN ('chat', 'embedding', 'moderation', 'image', 'speech', 'transcription', 'ocr', 'rerank')"
+    t.check_constraint "operation IN ('chat', 'embedding', 'moderation', 'image', 'speech', 'transcription', 'ocr', 'rerank', 'judgment', 'video', 'research')"
     t.check_constraint "status IN ('pending', 'succeeded', 'failed', 'cancelled')"
   end
 
   create_table "scenes", force: :cascade do |t|
     t.integer "active_player_id", null: false
     t.datetime "created_at", null: false
-    t.boolean "finale", default: false, null: false
     t.integer "game_session_id", null: false
     t.string "location"
     t.text "narration"
@@ -337,7 +373,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_090000) do
     t.string "state", default: "narrating", null: false
     t.string "title"
     t.datetime "updated_at", null: false
-    t.json "effects"
+    t.text "epilogue"
+    t.json "events", default: {}, null: false
     t.index ["active_player_id"], name: "index_scenes_on_active_player_id"
     t.index ["game_session_id", "position"], name: "index_scenes_on_game_session_id_and_position", unique: true
   end
@@ -354,14 +391,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_090000) do
   create_table "status_effects", force: :cascade do |t|
     t.integer "character_id", null: false
     t.datetime "created_at", null: false
-    t.string "expires_when"
     t.integer "modifier", null: false
     t.string "name", null: false
-    t.integer "turns_left"
+    t.integer "turns_left", null: false
     t.datetime "updated_at", null: false
     t.index ["character_id", "name"], name: "index_status_effects_on_character_id_and_name", unique: true
     t.check_constraint "modifier BETWEEN -2 AND 2", name: "status_effects_modifier_within_dice_range"
-    t.check_constraint "turns_left IS NOT NULL OR expires_when IS NOT NULL", name: "status_effects_have_a_duration"
   end
 
   create_table "users", force: :cascade do |t|

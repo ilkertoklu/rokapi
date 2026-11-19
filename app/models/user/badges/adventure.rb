@@ -10,7 +10,7 @@ class User::Badges::Adventure
   end
 
   def natural_twenty_finale?
-    victory? && finale_rolled?(Roll::DIE)
+    victory? && showdown_rolled?(Roll::Rules::DIE)
   end
 
   def last_health?
@@ -18,7 +18,7 @@ class User::Badges::Adventure
   end
 
   def whole_party?
-    party.size == GameSession::PARTY_SIZE && party.none?(&:fallen?)
+    party.size == game_session.length.party && party.none?(&:fallen?)
   end
 
   def surprise?
@@ -30,11 +30,11 @@ class User::Badges::Adventure
   end
 
   def no_items?
-    victory? && game_session.long? && !item_used
+    victory? && game_session.length.key == "long" && !item_used
   end
 
   def two_twenties?
-    rolls.count { it.player_id == player.id && it.value == Roll::DIE } >= 2
+    rolls.count { it.player_id == player.id && it.value == Roll::Rules::DIE } >= 2
   end
 
   def every_roll?
@@ -42,7 +42,7 @@ class User::Badges::Adventure
   end
 
   def natural_one_finale?
-    game_session.outcome_defeat? && finale_rolled?(1)
+    game_session.outcome_defeat? && showdown_rolled?(1)
   end
 
   def fallen_hero?
@@ -60,7 +60,7 @@ class User::Badges::Adventure
       game_session.players
     end
 
-    def finale_rolled?(value)
-      rolls.any? { it.finale? && it.player_id == player.id && it.value == value }
+    def showdown_rolled?(value)
+      rolls.any? { it.scene_position == game_session.length.scenes && it.player_id == player.id && it.value == value }
     end
 end

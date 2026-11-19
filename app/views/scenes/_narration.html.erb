@@ -1,2 +1,2 @@
-<%# locals: (scene:) -%>
-<%= simple_format h(scene.narration) -%>
+<%# locals: (scene:, prose: nil) -%>
+<%= simple_format h(prose || (scene.concluding? ? scene.epilogue : scene.narration)) -%>

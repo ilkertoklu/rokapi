@@ -51,65 +51,60 @@ class CharacterTest < ActiveSupport::TestCase
     assert_equal 1, character.bonus_for("wisdom")
   end
 
-  test "a new character carries the class starting gear" do
-    base = Character::Klass.fetch("healer").base_stats
-    character = @player.create_character!(
-      race: "human", klass: "healer", background: "soldier",
-      stats: base.merge("wisdom" => 18, "constitution" => 16)
-    )
+  test "only a healer starts with an item: a potion" do
+    healer = @player.create_character! race: "human", klass: "healer", background: "soldier", stats: Character::Klass.fetch("healer").suggested_stats
+    assert_equal [ [ "Healing potion", "heal", 6 ] ], healer.items.pluck(:name, :kind, :hp_effect)
 
-    kit = character.items.find_by!(name: "Healer's kit")
-    assert kit.passive?
-    assert_equal "herbs and bandages", kit.description
-
-    potion = character.items.find_by!(name: "Healing potion")
-    assert potion.usable?
-    assert_equal 7, potion.hp_effect
+    warrior = players(:deniz_room_guest).create_character! race: "human", klass: "warrior", background: "soldier", stats: @base.merge("strength" => 18, "constitution" => 15)
+    assert_empty warrior.items
   end
 
-  test "the starting gear speaks the language of the game, not of the page" do
+  test "the starting gear and the identity speak the language of the game, not of the page" do
     @player.game_session.update! locale: "tr"
 
     character = I18n.with_locale(:en) do
-      @player.create_character! race: "human", klass: "healer", background: "soldier",
-        stats: Character::Klass.fetch("healer").base_stats.merge("wisdom" => 18, "constitution" => 16)
+      @player.create_character! race: "human", klass: "healer", background: "soldier", stats: Character::Klass.fetch("healer").suggested_stats
     end
 
-    assert_equal [ "Şifacı çantası", "Şifa iksiri" ], character.items.order(:id).pluck(:name)
-    assert_equal "şifalı otlar ve sargı bezi", character.items.find_by!(name: "Şifacı çantası").description
+    assert_equal [ "Şifa iksiri" ], character.items.pluck(:name)
+    assert_equal I18n.t("character.gear.healing_potion.name", locale: :tr), character.items.first.name
+    assert_match "(background:", character.identity
   end
 
-  test "a regained status replaces its namesake instead of stacking" do
-    character = characters(:ilker_hero)
-    character.gain_status(name: "Soaked Through", modifier: -2, turns_left: 2)
-    character.gain_status(name: "Soaked Through", modifier: -1, turns_left: 3)
-
-    soaked = character.status_effects.where(name: "Soaked Through").sole
-    assert_equal(-1, soaked.modifier)
-    assert_equal 3, soaked.turns_left
+  test "a hero is named after their player" do
+    character = @player.create_character! race: "human", klass: "warrior", background: "soldier", stats: @base.merge("strength" => 18, "constitution" => 15)
+    assert_equal "Ilker", character.name
   end
 
-  test "the sheet tells the narrator how a status weighs and what in the story lifts it, never how many turns it has left" do
+  test "a status from a roll lasts two rolls, renews its namesake, and keeps at most two" do
     character = characters(:ilker_hero)
-    character.gain_status(name: "Soaked Through", modifier: -2, turns_left: 1)
-    character.gain_status(name: "Dragging Leg", modifier: -1, expires_when: "until it eases")
+    character.apply [ { "kind" => "bane", "name" => "Shaken", "amount" => -1 } ]
+    character.apply [ { "kind" => "bane", "name" => "Shaken", "amount" => -2 } ]
 
-    assert_includes character.sheet, "Soaked Through (-2 to rolls)"
-    assert_includes character.sheet, "Dragging Leg (-1 to rolls, until it eases)"
+    assert_equal [ [ "Shaken", -2, 2 ] ], character.status_effects.pluck(:name, :modifier, :turns_left)
+
+    character.apply [ { "kind" => "bane", "name" => "Bruised", "amount" => -1 }, { "kind" => "bane", "name" => "Soaked", "amount" => -1 } ]
+    assert_equal %w[Bruised Soaked], character.status_effects.reload.pluck(:name), "the oldest gives way"
   end
 
-  test "losing takes carried items and statuses, never spent history" do
+  test "a roll's effects land on the sheet" do
     character = characters(:ilker_hero)
-    character.status_effects.create! name: "Dragging Leg", modifier: -1, expires_when: "until it eases"
+    character.apply [ { "kind" => "harm", "amount" => 5 }, { "kind" => "lose_item", "name" => "Inn ledger" },
+                      { "kind" => "gain_item", "name" => "Tonic", "item" => "heal", "amount" => 6 } ]
+
+    assert_equal 26, character.hp
+    assert_equal [ "Longsword", "Healing potion", "Tonic" ], character.items.carried.pluck(:name)
+    assert_equal "26/31 health; carries Longsword (+2 to one roll), Healing potion (heals 7), Tonic (heals 6)", character.sheet.to_s
+  end
+
+  test "losing takes a carried item, never a spent one" do
+    character = characters(:ilker_hero)
     items(:healing_potion).use
 
-    character.lose_item "Inn ledger"
     character.lose_item "Healing potion"
-    character.lose_status "Dragging Leg"
 
-    assert_not character.items.exists?(name: "Inn ledger")
     assert character.items.exists?(name: "Healing potion"), "a spent item is history, not inventory"
-    assert_not character.status_effects.exists?(name: "Dragging Leg")
+    assert_not character.sheet.carries?("Healing potion")
   end
 
   test "damage and healing stay within 0 and max hp" do
@@ -117,17 +112,23 @@ class CharacterTest < ActiveSupport::TestCase
 
     character.adjust_hp(-99)
     assert_equal 0, character.hp
+    assert character.fallen?
 
     character.adjust_hp(99)
     assert_equal character.max_hp, character.hp
   end
 
-  test "only instant items with uses left count as ready to use" do
+  test "a fallen hero rises with a quarter of their health" do
     character = characters(:ilker_hero)
-    assert_equal 1, character.usable_item_count
+    character.update! hp: 0
 
-    items(:healing_potion).update! uses_left: 0
-    assert_equal 0, character.usable_item_count
+    character.rise
+    assert_equal 8, character.hp
+  end
+
+  test "the best stat leads the showdown" do
+    assert_equal "strength", characters(:ilker_hero).best_stat
+    assert_equal "wisdom", characters(:deniz_hero).best_stat
   end
 
   test "race and class name the character in short" do

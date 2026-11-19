@@ -62,6 +62,18 @@
     </div>
   </fieldset>
 
+  <fieldset class="choices flow__wide">
+    <legend><%= t(".bond") %></legend>
+    <div class="segmented segmented--wrap">
+      <% GameSession::Bond.all.each do |bond| %>
+        <label class="segment">
+          <%= form.radio_button :bond, bond.key, checked: bond.key == "debt", class: "visually-hidden" %>
+          <span><%= bond.label %><small><%= bond.text %></small></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
   <div class="sticky-footer">
     <%= form.button class: "btn btn--primary btn--inline", aria: { keyshortcuts: "Enter" }, data: { controller: "hotkey", action: "keydown.enter@document->hotkey#click" } do %>
       <%= submit %> <kbd class="key" aria-hidden="true">↵</kbd>

@@ -1,0 +1,129 @@
+en:
+  game_session:
+    genre:
+      mystery:
+        label: Mystery
+      hunt:
+        label: Hunt
+      rescue:
+        label: Rescue
+      defense:
+        label: Last stand
+      journey:
+        label: Journey
+      foe:
+        label: Duel of wits
+    bond:
+      debt:
+        label: Debt
+        text: owes a debt they have not paid
+      loss:
+        label: Loss
+        text: lost someone they could not save
+      oath:
+        label: Oath
+        text: swore an oath they have not kept
+      hunted:
+        label: Hunted
+        text: is hunted by someone they wronged
+      search:
+        label: Search
+        text: is looking for someone who left
+      home:
+        label: Homecoming
+        text: is coming home after years away
+      chosen:
+        label: Chosen
+        text: carries a gift that has not been seen in an age
+    motive:
+      love:
+        text: love, and the fear of losing the one they love
+      pride:
+        text: pride, and a name they will not see dragged through the mud
+      grief:
+        text: grief for someone gone, and a wish to make it mean something
+      loyalty:
+        text: loyalty to someone who may not deserve it
+      faith:
+        text: faith in something greater, kept even when it asks too much
+      shame:
+        text: shame over an old mistake, and the dread of it coming out
+      revenge:
+        text: revenge for an old wrong that no one else remembers
+      greed:
+        text: greed, and the certainty that this time they will not be left with nothing
+    showdown_kind:
+      fight:
+        text: a fight
+      chase:
+        text: a chase
+      judgment:
+        text: a judgment before a crowd
+      rescue_against_time:
+        text: a rescue against time
+      bargain:
+        text: a bargain with something old, which keeps its word to the letter
+      stand:
+        text: a stand against those who come
+    strange:
+      none:
+        text: Nothing strange
+      old_magic:
+        text: One thing of old magic
+    low_point:
+      bond:
+        text: The bond is tested
+      dilemma:
+        text: A hard choice between two goods
+      cost:
+        text: A win that costs dearly
+    trouble:
+      wolf_pack:
+        text: A pack led by a scarred wolf kills in the folds every night, and last night it took a shepherd
+      escaped_killer:
+        text: A killer broke free on the way to the gallows two nights ago and is somewhere close
+      river_serpent:
+        text: Something in the water has dragged two boats under, and the boats must go out again in three days
+      night_stalker:
+        text: Something takes animals from locked pens, and its tracks stop at the wall
+      bounty_hunted:
+        text: A wanted man was seen nearby, and the bounty hunters who want him arrive in two days
+      flood_rising:
+        text: The river is rising, and the dike will not hold another night of rain
+      siege:
+        text: An army has closed the road on every side, and the water inside the walls is running low
+      wildfire:
+        text: A forest fire is coming downwind and will reach the houses by tomorrow night
+      bandit_toll:
+        text: Bandits have demanded half the harvest by the end of the week, or they will come and take it all
+      escort_witness:
+        text: A witness must reach the court alive before the trial in five days, and someone wants them silent
+      cure_beyond:
+        text: The only cure for the sickness grows beyond the mountains, and the sick have ten days
+      before_the_snows:
+        text: Everyone must cross the pass to the winter grounds before the first snow closes it
+      stolen_relic:
+        text: A stolen relic must be back on its altar before the feast six days from now
+      usurper:
+        text: The steward means to take the lord's seat at the harvest feast and has bought half the guard
+      debt_buyer:
+        text: A newcomer has bought up every debt in town and will call them all in at the month's end
+      smuggler_king:
+        text: A smugglers' chief means to burn the customs house when the tax ships come in
+      hanging_judge:
+        text: A new judge hangs anyone who speaks against him, and the next hanging is on market day
+      mine_collapse:
+        text: A tunnel collapsed with miners inside, and their air will not last three days
+      sold_away:
+        text: A young apprentice was sold to a passing caravan, which crosses the border in four days
+      shipwreck:
+        text: A ship ran onto the reef, and the next high tide will break it apart with the crew still aboard
+      press_ganged:
+        text: Half the young men were dragged aboard a warship that sails at dawn
+      forged_will:
+        text: The old master's will leaves everything to a stranger, and it will be read in two days
+      drowned_watchman:
+        text: The night watchman was found drowned in a shallow ditch, and the watch says he fell
+    figure:
+      old_hunter:
+        text: An old hunter who has never missed and fears the day they will

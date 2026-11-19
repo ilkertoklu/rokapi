@@ -1,18 +1,18 @@
 <%# locals: (game_session:, player:) -%>
 <% scene = game_session.current_scene %>
-<% roll = scene.roll %>
+<% roll = player.rolls.order(:id).last %>
 <%= tag.div id: "game_stage", class: "stage", tabindex: -1,
-      data: { controller: "stage", stage_step_value: [ dom_id(scene), scene.state, roll&.resolved? ].join(":") } do %>
-  <% if scene.finale? %>
+      data: { controller: "stage", stage_step_value: [ dom_id(scene), scene.state, game_session.concluded?, game_session.finished?, roll&.acknowledged? ].join(":") } do %>
+  <% if roll&.unseen? %>
+    <%= render "rolls/outcome", roll: roll, game_session: game_session %>
+  <% elsif game_session.finished? %>
     <%= render "game_sessions/finale", game_session: game_session %>
+  <% elsif game_session.concluded? %>
+    <%= render "game_sessions/closing", scene: scene %>
   <% elsif scene.opening? %>
     <%= render "game_sessions/opening", scene: scene %>
-  <% elsif !scene.turn_of?(player) %>
-    <%= render "scenes/scene", scene: scene, viewer: player %>
-  <% elsif scene.rolling? || roll&.pending? %>
-    <%= render "rolls/dice", choice: scene.chosen_choice, roll: roll, character: player.character, game_session: game_session %>
-  <% elsif roll&.unseen? %>
-    <%= render "rolls/outcome", roll: roll, game_session: game_session %>
+  <% elsif scene.turn_of?(player) && scene.rolling? %>
+    <%= render "rolls/dice", choice: scene.chosen_choice, character: player.character, game_session: game_session %>
   <% else %>
     <%= render "scenes/scene", scene: scene, viewer: player %>
   <% end %>

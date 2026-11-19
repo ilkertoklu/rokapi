@@ -17,9 +17,9 @@ class LobbyFlowTest < ActionDispatch::IntegrationTest
     assert_select ".lobby__quest h1", text: "A fog-bound fishing village"
     assert_select ".lobby__quest p", text: "A child went out at dusk and has not come back"
     assert_select ".lobby__quest p", text: "An old weather-reader who pleases no one"
-    assert_select ".lobby__quest-meta", text: "5 players · ~15 min · balanced tone"
-    assert_select ".lobby__players-head span", text: "2 / 5"
-    assert_select ".lobby__players-head .visually-hidden", text: "2 of 5 players"
+    assert_select ".lobby__quest-meta", text: "2 players · ~15 min · balanced tone"
+    assert_select ".lobby__players-head span", text: "2 / 2"
+    assert_select ".lobby__players-head .visually-hidden", text: "2 of 2 players"
 
     assert_select ".lobby-player:nth-child(1).lobby-player--ready" do
       assert_select ".lobby-player__name", text: /Ilker\s+· HOST/
@@ -45,7 +45,7 @@ class LobbyFlowTest < ActionDispatch::IntegrationTest
   end
 
   test "a guest who just arrived is marked as just joined, the host never is" do
-    room = GameSession.create!(creator: users(:ilker), card: "fishing_village missing_child weather_reader", max_players: GameSession::PARTY_SIZE)
+    room = GameSession.create!(creator: users(:ilker), card: "fishing_village missing_child weather_reader", room: true)
     room.join users(:deniz)
     sign_in_as users(:sevval)
     room.join users(:sevval)

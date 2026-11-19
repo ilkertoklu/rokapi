@@ -17,7 +17,7 @@ class GameSessions::JoinsController < ApplicationController
   rescue GameSession::NotFound
     refuse :not_found
   rescue GameSession::Full
-    refuse :full, max: game_session.max_players
+    refuse :full, max: game_session.length.party
   end
 
   private

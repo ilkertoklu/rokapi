@@ -2,58 +2,36 @@ require "test_helper"
 
 class Scene::NarrateJobTest < ActiveJob::TestCase
   setup do
-    @game_session = game_sessions(:ilker_solo)
+    @game_session = write_plot(game_sessions(:ilker_solo))
     @scene = @game_session.scenes.create! position: 1, active_player: players(:ilker_solo_host)
   end
 
-  test "a narrator that cannot rewrite its reply leaves the scene stalled without retrying" do
-    stub_llm(*Array.new(1 + Narrator::REWRITES, "Prose arrived but no structure.")) do
-      assert_no_enqueued_jobs only: Scene::NarrateJob do
-        assert_raises Narrator::MalformedResponse do
-          Scene::NarrateJob.new(@scene).perform_now
-        end
-      end
-    end
+  test "an untold scene is tried again at once, and stalls once the tries run out" do
+    job = Scene::NarrateJob.new(@scene)
 
-    assert @game_session.current_scene.stalled?
-  end
-
-  test "a plan that comes back empty leaves the first scene stalled" do
-    @game_session.update! plan: nil
-
-    stub_llm("\n\n") do
-      assert_raises(Narrator::MalformedResponse) { Scene::NarrateJob.new(@scene).perform_now }
+    stub_llm(PROSE, PROSE, PROSE) do
+      assert_enqueued_with(job: Scene::NarrateJob) { job.perform_now }
+      job.perform_now
+      assert_raises(Narrator::Untold) { job.perform_now }
     end
 
     assert @scene.reload.stalled?
-    assert_nil @game_session.reload.plan
   end
 
   test "a provider error is retried" do
     stub_llm(nil) do
-      assert_enqueued_with job: Scene::NarrateJob do
-        Scene::NarrateJob.new(@scene).perform_now
-      end
+      assert_enqueued_with(job: Scene::NarrateJob) { Scene::NarrateJob.new(@scene).perform_now }
     end
 
-    assert_not @game_session.current_scene.stalled?
-  end
-
-  test "a provider that keeps failing leaves the scene stalled" do
-    job = Scene::NarrateJob.new(@scene)
-
-    stub_llm(nil) do
-      2.times { job.perform_now }
-      assert_raises(RubyLLM::ServerError) { job.perform_now }
-    end
-
-    assert @game_session.current_scene.stalled?
+    assert_not @scene.reload.stalled?
   end
 
   test "a stalled scene retried once the narrator is back is no longer stalled" do
     @scene.stall_narration
 
-    stub_llm(SCENE_RESPONSE) { Scene::NarrateJob.new(@scene).perform_now }
+    stub_llm(offering(choices: [ { label: "Lift", stat: "strength" }, { label: "Look", stat: "wisdom" } ]), PROSE) do
+      Scene::NarrateJob.new(@scene).perform_now
+    end
 
     assert @scene.reload.choosing?
     assert_not @scene.stalled?
@@ -68,10 +46,10 @@ class Scene::NarrateJobTest < ActiveJob::TestCase
     assert_no_enqueued_jobs only: Scene::NarrateJob
   end
 
-test "the narrator speaks the default locale whatever the page that woke it" do
-  I18n.with_locale(:tr) { @scene.narrate_later }
-  request = stub_llm(SCENE_RESPONSE) { perform_enqueued_jobs }.sole
+  test "the narrator speaks the game's language whatever the page that woke it" do
+    I18n.with_locale(:tr) { @scene.narrate_later }
+    request = stub_llm(offering(choices: [ { label: "Lift", stat: "strength" }, { label: "Look", stat: "wisdom" } ]), PROSE) { perform_enqueued_jobs }.first
 
-  assert_includes request["system"], "The tone: balanced."
-end
+    assert_includes request["instructions"], "- Ilker: human warrior (background: soldier)"
+  end
 end

@@ -1,15 +1,13 @@
 <%# locals: (roll:) -%>
-<%= tag.div class: [ "d20", "d20--settled": roll&.resolved? ] do %>
+<%= tag.div class: [ "d20", "d20--settled": roll&.acknowledged? ] do %>
   <div class="d20__face">
     <span class="d20__die">d20</span>
 
-    <% if roll.nil? || roll.stalled? %>
+    <% if roll.nil? %>
       <span class="d20__value">?</span>
-    <% elsif roll.resolved? %>
-      <span class="d20__value"><%= roll.value %></span>
     <% else %>
       <% faces = die_reel_faces(roll) %>
-      <span class="visually-hidden"><%= t(".rolling") %></span>
+      <span class="visually-hidden"><%= roll.value %></span>
       <span class="d20__reel" aria-hidden="true">
         <span class="d20__strip" style="--cells: <%= faces.size %>">
           <% faces.each do |face| %><span><%= face %></span><% end %>

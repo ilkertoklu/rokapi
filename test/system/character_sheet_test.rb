@@ -6,7 +6,7 @@ class CharacterSheetTest < ApplicationSystemTestCase
     @game_session.update! started_at: Time.current
     @scene = @game_session.scenes.create! position: 1, active_player: players(:ilker_solo_host), state: :choosing,
       title: "The Old Inn", location: "Whitebend", narration: "Rain hammers the inn's shutters."
-    @scene.choices.create! label: "Force the cellar door", stat: "strength", modifier: 3, target: 12
+    @scene.choices.create! label: "Force the cellar door", stat: "strength", target: 10
 
     sign_in_as users(:ilker)
     visit game_session_path(@game_session)
@@ -47,7 +47,7 @@ class CharacterSheetTest < ApplicationSystemTestCase
     characters(:ilker_hero).update! hp: 20
     open_sheet_from_the_keyboard
 
-    tab_to ".inventory__use"
+    tab_to ".inventory__row--heal .inventory__use"
     send_keys :enter
     assert_text "+7 Health"
     assert_no_selector ".sheet:modal"

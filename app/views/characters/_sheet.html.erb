@@ -46,21 +46,9 @@
             <span class="inventory__icon"><%= render "glyph", name: item_glyph(item.kind) %></span>
             <span class="inventory__body">
               <span class="inventory__name"><%= item.name %></span>
-              <% if item.instant? %>
-                <span class="inventory__meta"><%= t(".instant", effect: signed_number(item.hp_effect)) %></span>
-              <% elsif item.description.present? %>
-                <span class="inventory__meta"><%= item.passive? ? t(".passive", description: item.description) : item.description %></span>
-              <% end %>
+              <span class="inventory__meta"><%= item.heal? ? t(".heals", amount: item.hp_effect) : t(".aids", amount: item.hp_effect) %></span>
             </span>
-            <% if item.quest? %>
-              <span class="inventory__badge"><%= t(".quest_item") %></span>
-            <% elsif item.usable? %>
-              <span class="inventory__count">
-                <span aria-hidden="true">×<%= item.uses_left %></span>
-                <span class="visually-hidden"><%= t(".uses_left", count: item.uses_left) %></span>
-              </span>
-              <%= button_to t(".use"), game_session_item_use_path(character.game_session, item), class: "inventory__use" %>
-            <% end %>
+            <%= button_to t(".use"), game_session_item_use_path(character.game_session, item), class: "inventory__use" %>
           <% end %>
         <% end %>
       </ul>

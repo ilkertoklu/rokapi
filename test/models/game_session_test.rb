@@ -57,7 +57,11 @@ class GameSessionTest < ActiveSupport::TestCase
     assert_not GameSession.new(creator: users(:ilker), card: "mining_town dry_well").valid?
   end
 
-  test "a hand never repeats a place or a trouble, and leaves out the creator's latest ones" do
+  test "a hand never repeats a place" do
+    200.times { assert_equal 3, GameSession::Card.deal(to: users(:sevval)).map(&:place).uniq.size }
+  end
+
+  test "a hand never repeats a trouble, and leaves out the creator's latest ones" do
     latest = GameSession::Place.all.first(5).zip(GameSession::Trouble.all.first(5)).map do |place, trouble|
       GameSession.create!(creator: users(:sevval), card: "#{place.key} #{trouble.key} young_guard")
     end
@@ -65,9 +69,11 @@ class GameSessionTest < ActiveSupport::TestCase
     20.times do
       hand = GameSession::Card.deal(to: users(:sevval))
 
-      assert_equal 3, hand.map(&:place).uniq.size
       assert_equal 3, hand.map(&:trouble).uniq.size
-      assert_empty hand.map { it.place.key } & latest.map(&:place)
+      hand.each do |card|
+        elsewhere = GameSession::Place.all.select { it.troubles.include?(card.trouble.key) }.map(&:key) - latest.map(&:place) - (hand - [ card ]).map { it.place.key }
+        assert latest.map(&:place).exclude?(card.place.key) || elsewhere.empty?, "#{card.place.key} was played lately"
+      end
       assert_empty hand.map { it.trouble.key } & latest.map(&:trouble)
     end
   end
@@ -91,41 +97,15 @@ class GameSessionTest < ActiveSupport::TestCase
     assert GameSession::Place.all.all? { it.troubles.size >= GameSession::LATEST + GameSession::Card::HAND }
   end
 
-  test "names are drawn in the story's language, leaving out the creator's latest plans and the party" do
-    users(:sevval).update!(name: "Ayşe")
-    GameSession.create!(creator: users(:sevval), card: "salt_caves lost_messenger old_captain", plan: "Hatice, Hasan'ın mektubunu sakladı.")
-    game_session = GameSession.create!(creator: users(:sevval), card: "salt_caves lost_messenger old_captain", locale: "tr")
+  test "a new plot steers clear of the creator's earlier stories and every name in them or in the party" do
+    earlier = plotted_game(creator: users(:sevval))
+    mystery = plotted_game(creator: users(:sevval), card: "mining_town dry_well indebted_smith", cast: %w[Hild Ivo Jory Kell], heart: "Kell", tie: "Hild", turn: {})
+    plotted_game(creator: users(:ilker), cast: %w[Pell Quin Rusk Sorrel], heart: "Sorrel", tie: "Pell", turn: {})
+    game_session = GameSession.create!(creator: users(:sevval), card: "fishing_village missing_child weather_reader")
 
-    20.times do
-      names = game_session.fresh_names
-
-      assert_equal GameSession::NAMES, names.uniq.size
-      assert_empty names - I18n.t("game_session.names", locale: :tr)
-      assert_empty names & %w[ Hatice Hasan Ayşe ]
-    end
-  end
-
-  test "the latest pasts are what the creator's latest plans hid, newest first" do
-    GameSession.create!(creator: users(:sevval), card: "lighthouse_rock called_debt hiding_apprentice",
-      plan: "**Question:** Will the debt be paid?\n\n**Opening:** A storm.\n\n**Hidden:** The smith fouled the well.\nNobody knows.\n\n**People:**\n- Edda")
-    [ "Mara hid her son.", "The keeper slept and the light went out." ].each do |hidden|
-      GameSession.create!(creator: users(:sevval), card: "lighthouse_rock called_debt hiding_apprentice",
-        plan: "**Question:** Will the debt be paid?\n\n**Opening:** A storm.\n\n**Believed:** The sea took the light.\n\n**Hidden:** #{hidden}\nNobody knows.\n\n**People:**\n- Edda\n\n**Clues:**\n1. A cold lamp.")
-    end
-    GameSession.create!(creator: users(:ilker), card: "lighthouse_rock called_debt hiding_apprentice", plan: "**Question:** ?\n\n**Opening:** .\n\n**Hidden:** Someone else's.")
-    game_session = GameSession.create!(creator: users(:sevval), card: "lighthouse_rock called_debt hiding_apprentice")
-
-    assert_equal [ "The keeper slept and the light went out. Nobody knows.", "Mara hid her son. Nobody knows.", "The smith fouled the well. Nobody knows." ], game_session.latest_pasts
-    assert_empty GameSession.new.latest_pasts
-  end
-
-  test "every language holds a hundred different names" do
-    I18n.available_locales.each do |locale|
-      names = I18n.t("game_session.names", locale: locale)
-
-      assert_operator names.size, :>=, 100
-      assert_equal names.uniq, names
-    end
+    assert_equal [ "Kell jammed the wheel", earlier.stakes ], game_session.earlier_gists
+    assert_equal %w[Sevval Hild Ivo Jory Kell Bera Oren Sela Tamsin], game_session.names_to_avoid
+    assert_equal [ earlier, mystery ].map(&:id).sort, users(:sevval).created_game_sessions.where.not(plot: nil).ids.sort
   end
 
   test "starts and calls the narrator once every player has a character" do
@@ -148,16 +128,13 @@ class GameSessionTest < ActiveSupport::TestCase
   end
 
   test "destroying a session cascades through every play record" do
-    game_session = game_sessions(:ilker_solo)
-    game_session.update! plan: nil
-    stub_llm(*PLANNING) { game_session.plan_story }
-    scene = game_session.scenes.create! position: 1, active_player: players(:ilker_solo_host),
-      state: :choosing, title: "The Old Inn"
-    choice = scene.choices.create! label: "Read the ledger", stat: "intelligence",
-      modifier: -1, target: 10
+    game_session = plotted_game
+    ready_hero game_session.host
+    scene = game_session.current_scene
+    stub_llm(offering(choices: [ { label: "Lift", stat: "strength" }, { label: "Look", stat: "wisdom" } ]), PROSE) { scene.narrate }
+    choice = scene.choices.first
     choice.choose
-    scene.roll_dice(by: players(:ilker_solo_host))
-    stub_llm(OUTCOME_RESPONSE) { game_session.rolls.sole.narrate }
+    scene.roll_dice(by: game_session.host)
 
     game_session.destroy
 
@@ -177,12 +154,11 @@ class GameSessionTest < ActiveSupport::TestCase
   end
 
   test "a room gets a four digit code and solo gets none" do
-    room = GameSession.create!(creator: users(:ilker), card: "mining_town dry_well indebted_smith", max_players: GameSession::PARTY_SIZE)
+    room = GameSession.create!(creator: users(:ilker), card: "mining_town dry_well indebted_smith", room: true)
 
     assert_match(/\A\d{4}\z/, room.code)
     assert room.multiplayer?
     assert_not game_sessions(:ilker_solo).multiplayer?
-    assert_not GameSession.new(creator: users(:ilker), max_players: 3).valid?
   end
 
   test "a room code stays unique until its room starts" do
@@ -213,6 +189,7 @@ class GameSessionTest < ActiveSupport::TestCase
 
   test "joining a room adds the player once and refreshes the lobby" do
     room = game_sessions(:ilker_room)
+    room.update! length: "medium"
 
     player = nil
     assert_turbo_stream_broadcasts(room) { player = room.join(users(:sevval)) }
@@ -224,6 +201,9 @@ class GameSessionTest < ActiveSupport::TestCase
 
   test "joining a full room is refused" do
     room = game_sessions(:ilker_room)
+    assert room.full?, "a short story takes two"
+
+    room.update! length: "medium"
     room.join(users(:sevval))
     2.times { |index| room.join(User.create!(email: "guest#{index}@example.com")) }
 
@@ -268,162 +248,6 @@ class GameSessionTest < ActiveSupport::TestCase
     assert_equal players(:ilker_room_host), room.scenes.sole.active_player
   end
 
-  test "turns rotate through the party in join order, up to the last scene" do
-    room = game_sessions(:ilker_room)
-    sevval = room.join(users(:sevval))
-    room.players.each { it.ready_up(character_attributes) }
-
-    room.start
-    (room.scene_budget - 1).times { room.advance }
-
-    host, deniz = players(:ilker_room_host), players(:deniz_room_guest)
-    assert_equal [ host, deniz, sevval, host, deniz, sevval, host ], room.scenes.chronological.map(&:active_player)
-  end
-
-  test "turns pass over a fallen hero" do
-    room = game_sessions(:ilker_room)
-    sevval = room.join(users(:sevval))
-    room.players.each { it.ready_up(character_attributes) }
-
-    room.start
-    room.advance
-    players(:deniz_room_guest).character.update! hp: 0
-    3.times { room.advance }
-
-    host, deniz = players(:ilker_room_host), players(:deniz_room_guest)
-    assert_equal [ host, deniz, sevval, host, sevval ], room.scenes.chronological.map(&:active_player)
-  end
-
-  test "the clues found are the ones the successes won, in the plan's order" do
-    game_session = game_sessions(:ilker_solo)
-    game_session.update! plan: "Clues:\n1. Mara's shawl hangs on the lighthouse door.\n2. The boy's boots stand dry.\n3. The press gang's list carries his name."
-
-    [ 15, 2, 15 ].each.with_index(1) do |die, position|
-      roll_in(game_session, position: position, value: die).resolve resolution: "You press on.", effects: {}
-    end
-
-    assert_equal [ 1, 2 ], game_session.reload.clues_found
-  end
-
-  test "the clues found leave out what is not a clue's number, and count each once" do
-    game_session = game_sessions(:ilker_solo)
-
-    [ 3, nil, "1", "the boot", 0, 3 ].each.with_index(1) do |clue, position|
-      roll_in(game_session, position: position).update! effects: { "clue" => clue }.compact
-    end
-
-    assert_equal [ 1, 3 ], game_session.reload.clues_found
-  end
-
-  test "the story is solved once the heroes won a third of its clues themselves, not counting those the story brought them" do
-    game_session = game_sessions(:ilker_solo)
-    game_session.update! plan: "Clues:\n1. Mara's shawl hangs on the lighthouse door.\n2. The boy's boots stand dry.\n3. The press gang's list carries his name.\n4. The skipper keeps the boy's knife."
-
-    assert_not game_session.solved?
-    assert_equal "defeat", game_session.earned_outcome
-
-    roll_in(game_session, position: 1).resolve resolution: "The shawl is wet.", effects: {}
-    game_session.scenes.create!(position: 5, active_player: game_session.host).write narration: "The press gang rows in.", effects: {}
-    game_session.reload
-
-    assert_equal [ 1, 2 ], game_session.clues_found
-    assert_equal [ 1 ], game_session.clues_won
-    assert_not game_session.solved?
-
-    roll_in(game_session, position: 6).resolve resolution: "The list carries his name.", effects: {}
-    game_session.reload
-
-    assert_equal [ 1, 3 ], game_session.clues_won
-    assert game_session.solved?
-    assert_equal "victory", game_session.earned_outcome
-  end
-
-  test "the next clue is the first of the plan's numbered ones not found yet" do
-    game_session = game_sessions(:ilker_solo)
-    game_session.update! plan: "Hidden: Mara hid her son.\n\nClues:\n1. Mara's shawl hangs on the lighthouse door.\n2) The boy's boots stand dry.\n- 3. The press gang's list carries his name."
-
-    assert_equal 1, game_session.next_clue
-    assert_equal 3, game_session.clues_left
-
-    roll_in(game_session, position: 1).resolve resolution: "You press on.", effects: {}
-    game_session.reload
-
-    assert_equal 2, game_session.next_clue
-    assert_equal 2, game_session.clues_left
-
-    roll_in(game_session, position: 2, value: 2).resolve resolution: "You slip.", effects: {}
-    game_session.reload
-
-    assert_equal 2, game_session.next_clue
-    assert_equal 2, game_session.clues_left
-
-    roll_in(game_session, position: 3).resolve resolution: "You press on.", effects: {}
-    roll_in(game_session, position: 4).resolve resolution: "You press on.", effects: {}
-    game_session.reload
-
-    assert_nil game_session.next_clue
-    assert_equal 0, game_session.clues_left
-  end
-
-  test "a plan without numbered clues has no next clue and none left" do
-    game_session = game_sessions(:ilker_solo)
-
-    assert_nil game_session.next_clue
-    assert_equal 0, game_session.clues_left
-
-    roll_in(game_session, position: 1).resolve resolution: "You press on.", effects: {}
-    game_session.reload
-
-    assert_nil game_session.next_clue
-    assert_equal 0, game_session.clues_left
-
-    game_session.update! plan: nil
-
-    assert_nil game_session.next_clue
-    assert_equal 0, game_session.clues_left
-  end
-
-  test "a clue is overdue once the scenes left are no more than the clues left, and the scene that shows it counts it as found" do
-    game_session = game_sessions(:ilker_solo)
-    game_session.update! plan: "Clues:\n1. Mara's shawl hangs on the lighthouse door.\n2. The boy's boots stand dry.\n3. The press gang's list carries his name."
-    scenes = (1..game_session.scene_budget).index_with { game_session.scenes.create!(position: it, active_player: game_session.host) }
-
-    assert_equal [ 4, 5, 6 ], scenes.select { |_, scene| scene.clue_overdue? }.keys
-
-    scenes[3].write narration: "The tide is still out.", effects: {}
-    scenes[4].write narration: "The press gang rows in.", effects: {}
-
-    assert_not scenes[3].effects.key?("clue")
-    assert_equal 1, scenes[4].effects["clue"]
-    assert_equal [ 1 ], game_session.reload.clues_found
-    assert_equal 2, game_session.next_clue
-    assert_equal 2, game_session.clues_left
-  end
-
-  test "each clue comes into reach no sooner than its share of the story" do
-    game_session = game_sessions(:ilker_solo)
-    game_session.update! plan: "Clues:\n1. Mara's shawl hangs on the lighthouse door.\n2. The press gang's list carries his name."
-    first = roll_in(game_session, position: 1)
-
-    assert_equal 1, first.scene.clue_in_reach
-
-    first.resolve resolution: "The shawl is wet.", effects: {}
-    scenes = (2..game_session.scene_budget).index_with { game_session.scenes.create!(position: it, active_player: game_session.host) }
-
-    assert_equal [ 1 ], game_session.reload.clues_found
-    assert_equal({ 2 => nil, 3 => nil, 4 => 2, 5 => 2, 6 => nil, 7 => nil }, scenes.transform_values(&:clue_in_reach))
-  end
-
-  test "the marks are what the rolls changed for good, in the order they were rolled" do
-    game_session = game_sessions(:ilker_solo)
-
-    [ "The keeper trusts Ilker.", nil, "", "The boat is gone." ].each.with_index(1) do |mark, position|
-      roll_in(game_session, position: position).resolve resolution: "You press on.", effects: { "mark" => mark }.compact
-    end
-
-    assert_equal [ "The keeper trusts Ilker.", "The boat is gone." ], game_session.reload.marks
-  end
-
   test "solo play stays with the host every scene" do
     game_session = game_sessions(:ilker_without_character)
     players(:ilker_without_character_host).ready_up(character_attributes)
@@ -441,6 +265,7 @@ class GameSessionTest < ActiveSupport::TestCase
 
   test "a rematch opens a fresh lobby with the same party and settings" do
     room = finished_room
+    room.update! length: "medium"
     sevval = room.players.create!(user: users(:sevval))
 
     rematch = room.start_rematch(by: users(:deniz))
@@ -448,7 +273,9 @@ class GameSessionTest < ActiveSupport::TestCase
     assert_not rematch.started?
     assert rematch.lobby?
     assert_not_equal room.code, rematch.code
-    assert_equal room.slice(:surprise, :tone, :length, :locale, :max_players), rematch.slice(:surprise, :tone, :length, :locale, :max_players)
+    assert_equal room.slice(:tone, :length, :locale), rematch.slice(:tone, :length, :locale)
+    assert rematch.surprise?, "the rematch draws its card face down"
+    assert rematch.bond.present?
     assert_not_equal room.place, rematch.place, "the rematch draws a fresh card"
     assert_equal users(:deniz), rematch.host.user
     assert_equal [ users(:deniz), users(:ilker), users(:sevval) ], rematch.party.map(&:user)
@@ -491,20 +318,14 @@ class GameSessionTest < ActiveSupport::TestCase
     scene.update! state: :choosing, stalled_at: nil
     assert_equal "choosing", game_session.step_for(player)
 
-    choice = scene.choices.create!(label: "Press on", stat: "strength", modifier: 3, target: 11)
+    choice = scene.choices.create!(label: "Press on", stat: "strength", target: 10)
     choice.choose
     assert_equal "rolling", game_session.step_for(player)
 
-    roll = choice.create_roll!(player: player, value: 15)
-    scene.played!
-    assert_equal "resolving", game_session.step_for(player)
-
-    roll.stall_narration
-    assert_equal "stalled", game_session.step_for(player)
-
-    roll.update! resolution: "The door gives way.", stalled_at: nil
+    roll = choice.create_roll!(player: player, value: 15, effects: [])
     assert_equal "outcome", game_session.step_for(player)
 
+    roll.acknowledge
     game_session.finish
     assert_equal "finished", game_session.step_for(player)
   end
@@ -524,6 +345,7 @@ class GameSessionTest < ActiveSupport::TestCase
 
   test "dice rolled counts every roll of the adventure" do
     game_session = game_sessions(:ilker_solo)
+    write_plot game_session
     roll_in game_session, position: 1
     roll_in game_session, position: 2
 
@@ -540,11 +362,11 @@ class GameSessionTest < ActiveSupport::TestCase
 
     def roll_in(game_session, position:, value: 15)
       scene = game_session.scenes.create!(position: position, active_player: game_session.host, state: :played)
-      scene.choices.create!(label: "Press on", stat: "strength", modifier: 0, target: 11, clue: true).create_roll!(player: game_session.host, value: value)
+      Roll.insert!({ choice_id: scene.choices.create!(label: "Press on", stat: "strength", target: 10).id, player_id: game_session.host.id, value: value, effects: [] })
     end
 
     def create_room
-      GameSession.create!(creator: users(:deniz), card: "mining_town dry_well indebted_smith", max_players: GameSession::PARTY_SIZE)
+      GameSession.create!(creator: users(:deniz), card: "mining_town dry_well indebted_smith", room: true)
     end
 
     def character_attributes

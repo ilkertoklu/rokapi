@@ -4,6 +4,9 @@ require_relative "client"
 module Rokapi
   class CLI < Thor
     POLL_INTERVAL = 1
+    BONDS = %w[ debt loss oath hunted search home chosen ].freeze
+    ROLL_TERMS = { "status_modifier" => "status", "item_modifier" => "aid", "edge_modifier" => "edges",
+                   "standing_modifier" => "standing", "vigor" => "vigor" }.freeze
 
     class_option :as, default: ENV.fetch("ROKAPI_AS", "agent@rokapi.test"), desc: "Email to play as; each email keeps its own login and game"
     class_option :url, default: ENV.fetch("ROKAPI_URL", "http://localhost:3000"), desc: "Server to play against"
@@ -38,12 +41,14 @@ module Rokapi
       say "  surprise — a card drawn face down"
       say "TONES (--tone): #{catalog["tones"].map { |tone| tone["key"] }.join(", ")}"
       say "LENGTHS (--length): #{catalog["lengths"].map { |length| "#{length["key"]} (#{length["scenes"]} scenes)" }.join(", ")}"
+      say "BONDS (--bond): #{BONDS.join(", ")}"
     end
 
     desc "new", "Start a solo game"
     option :card, default: "1", desc: "Position of the card to play from a fresh hand, or surprise"
     option :tone, default: "balanced"
     option :length, default: "medium"
+    option :bond, default: "debt", enum: BONDS, desc: "What ties the opening hero to the story"
     def new
       adopt act(:post, "/game_sessions/solo.json", game_session: setup("solo"))
 
@@ -55,6 +60,7 @@ module Rokapi
     option :card, default: "1", desc: "Position of the card to play from a fresh hand, or surprise"
     option :tone, default: "balanced"
     option :length, default: "medium"
+    option :bond, default: "debt", enum: BONDS, desc: "What ties the opening hero to the story"
     def multi
       response = act(:post, "/game_sessions/multi.json", game_session: setup("multi"))
       adopt response
@@ -124,8 +130,9 @@ module Rokapi
         say_scene game, scene
         say "(#{scene["active_player"]}’s turn)" if game["multiplayer"]
         say_choice scene
-        say_roll scene["roll"], ending: scene["finale"] if scene["roll"]&.fetch("resolved")
+        say_roll scene["roll"] if scene["roll"]
       end
+      say_epilogue game["scenes"].last
       say_footer game
     end
 
@@ -152,10 +159,11 @@ module Rokapi
         say_scene adventure, scene
         next unless (choice = scene["choice"])
 
-        say "\n>>> CHOICE#{" by #{choice["by"]}" if adventure["multiplayer"]}: #{choice["label"]} #{odds(choice)}"
-        say_roll scene["roll"], ending: scene["finale"] if scene["roll"]
+        say "\n>>> CHOICE#{" by #{choice["by"]}" if adventure["multiplayer"]}: #{choice["label"]} #{odds(choice, scene["roll"])}"
+        say_roll scene["roll"] if scene["roll"]
       end
 
+      say_epilogue adventure
       say "\n*** #{adventure["outcome"].to_s.upcase} ***"
       say_survivors adventure
     end
@@ -182,15 +190,22 @@ module Rokapi
 
     desc "use ITEM", "Use an item by id or name, e.g. a healing potion"
     def use(name)
-      character = game["character"]
+      before = game
+      character = before["character"]
       items = character["items"]
       item = items.find { |candidate| candidate["id"].to_s == name || candidate["name"].casecmp?(name) }
       raise Thor::Error, "No item #{name}. Carried: #{items.map { |candidate| "#{candidate["id"]} #{candidate["name"]}" }.join(", ")}" unless item
-      raise Thor::Error, "#{item["name"]} is not used on its own; it counts when a choice calls for it." unless item["usable"]
+      raise Thor::Error, "#{item["name"]} is already used." unless item["usable"]
+      raise Thor::Error, "#{item["name"]} helps a roll: use it after choosing, before you roll." if item["kind"] == "aid" && before["step"] != "rolling"
 
       act :post, "#{game_path}/items/#{item["id"]}/use.json"
       after = game["character"]
-      say "#{item["name"]} used: HP #{character["hp"]} → #{after["hp"]}/#{after["max_hp"]}."
+
+      if item["kind"] == "aid"
+        say "#{item["name"]} used: #{format("%+d", item["hp_effect"])} to this roll."
+      else
+        say "#{item["name"]} used: HP #{character["hp"]} → #{after["hp"]}/#{after["max_hp"]}."
+      end
     end
 
     desc "resume", "Ask the narrator to retry a stalled scene or outcome"
@@ -218,7 +233,7 @@ module Rokapi
       end
 
       def setup(mode)
-        { card: card_key(mode), tone: options[:tone], length: options[:length] }
+        { card: card_key(mode), tone: options[:tone], length: options[:length], bond: options[:bond] }
       end
 
       def card_key(mode)
@@ -345,9 +360,9 @@ module Rokapi
         roll = scene["roll"]
         events = [ "#{actor}’s turn" ]
         events << "#{actor} chose: #{choice["label"]} #{odds(choice)}" if choice
-        if roll&.fetch("resolved")
-          events << "#{actor} rolled d20=#{roll["value"]} → #{roll["total"]} vs #{roll["target"]}, #{roll["grade"].upcase}: #{roll["resolution"]}"
-          roll["effects"]["items_gained"].each { |item| events << "Added to inventory: #{item["name"]} · found by #{actor}" }
+        if roll
+          events << "#{actor} rolled d20=#{roll["value"]} → #{roll["total"]} vs #{roll["target"]}, #{roll["grade"].upcase}"
+          events << "#{actor}: #{effects_line(roll["effects"])}" if roll["effects"].any?
         end
 
         events.each do |event|
@@ -364,7 +379,7 @@ module Rokapi
       end
 
       def busy?(game)
-        %w[ opening writing resolving ].include?(game["step"])
+        %w[ opening writing ].include?(game["step"])
       end
 
       def stream(game, streamed)
@@ -417,7 +432,8 @@ module Rokapi
         case game["step"]
         when "finished"
           say_choice scene
-          say_roll roll, ending: true if roll
+          say_roll roll if roll
+          say_epilogue scene
           say_footer game
           next_step game["multiplayer"] ? "rematch" : "new"
         when "watching"
@@ -432,19 +448,17 @@ module Rokapi
         when "choosing"
           say "\nCHOICES"
           scene["choices"].each_with_index do |choice, index|
-            say "  #{index + 1}) #{odds(choice)} #{choice["label"]}"
+            say "  #{index + 1}) #{odds(choice)} #{choice["label"]}#{stakes(choice)}"
           end
-          next_step "choose #{(1..scene["choices"].size).to_a.join("|")}#{usable_hint(game)}"
+          next_step "choose #{(1..scene["choices"].size).to_a.join("|")}#{usable_hint(game, "heal")}"
         when "rolling"
           say_choice scene
           next_step "roll#{usable_hint(game)}"
-        when "resolving"
-          say "\nThe narrator is resolving the roll."
-          next_step "show"
         when "outcome"
-          say_choice scene
-          say_roll roll
-          next_step "continue#{usable_hint(game)}"
+          rolled = outcome_scene(game)
+          say_choice rolled
+          say_roll rolled["roll"]
+          next_step "continue#{usable_hint(game, "heal")}"
         end
       end
 
@@ -466,14 +480,13 @@ module Rokapi
       end
 
       def say_scene_heading(game, scene)
-        finale = " (FINALE)" if scene["finale"]
-        say "\n=== SCENE #{scene["position"]}/#{game["scene_budget"]} — #{scene["title"] || "…"} @ #{scene["location"] || "…"}#{finale}"
+        showdown = " (SHOWDOWN)" if scene["showdown"]
+        say "\n=== SCENE #{scene["position"]}/#{game["scene_budget"]} — #{scene["title"] || "…"} @ #{scene["location"] || "…"}#{showdown}"
       end
 
       def say_scene(game, scene)
         say_scene_heading game, scene
         say scene["narration"].to_s
-        say_effects scene["effects"]
       end
 
       def say_status(game)
@@ -494,22 +507,28 @@ module Rokapi
         say "\n>>> CHOICE: #{choice["label"]} #{odds(choice)}"
       end
 
-      def say_roll(roll, ending: false)
-        status = " #{format("%+d", roll["status_modifier"])} status" unless roll["status_modifier"].zero?
-        say "ROLL: d20=#{roll["value"]} #{format("%+d", roll["modifier"])}#{status} = #{roll["total"]} vs #{roll["target"]} → #{roll["grade"].upcase}"
-        say "#{ending ? "ENDING" : "RESULT"}: #{roll["resolution"]}"
-        say_effects roll["effects"]
+      def say_roll(roll)
+        terms = ROLL_TERMS.filter_map { |key, term| " #{format("%+d", roll[key])} #{term}" if roll[key].to_i.nonzero? }.join
+        say "ROLL: d20=#{roll["value"]} #{format("%+d", roll["modifier"])}#{terms} = #{roll["total"]} vs #{roll["target"]} → #{roll["grade"].upcase}"
+        say "EFFECTS: #{effects_line(roll["effects"])}" if roll["effects"].any?
       end
 
-      def say_effects(effects)
-        effects = effects.to_h
-        changes = []
-        changes << "HP #{format("%+d", effects["hp"])}" if effects["hp"].to_i.nonzero?
-        changes += Array(effects["items_gained"]).map { "Added to inventory: #{it["name"]}" }
-        changes += Array(effects["items_lost"]).map { "Lost: #{it}" }
-        changes += Array(effects["statuses_gained"]).map { "Status: #{it["name"]}" }
-        changes += Array(effects["statuses_lost"]).map { "Status ended: #{it}" }
-        say changes.join(" · ") if changes.any?
+      def effects_line(effects)
+        effects.filter_map do |effect|
+          case effect["kind"]
+          when "harm" then "HP -#{effect["amount"]}"
+          when "lose_item" then "Lost: #{effect["name"]}"
+          when "gain_item" then "Added to inventory: #{effect["name"]} (#{effect["item"]} +#{effect["amount"]})"
+          when "bane" then "Status: #{effect["name"]} (#{format("%+d", effect["amount"])})"
+          when "edge" then effect["near"] ? "An edge almost won" : "An edge won"
+          when "standing" then "#{effect["name"]} now stands #{effect["side"] == "neutral" ? "apart" : "#{effect["side"]} you"}"
+          when "clock" then "The trouble moves on (step #{effect["step"]})"
+          end
+        end.join(" · ")
+      end
+
+      def say_epilogue(telling)
+        say "\n#{telling["epilogue"]}" unless telling.nil? || telling["epilogue"].to_s.strip.empty?
       end
 
       def say_footer(game)
@@ -527,12 +546,26 @@ module Rokapi
         puts JSON.pretty_generate(data)
       end
 
-      def odds(choice)
-        "[#{choice["stat"]} #{format("%+d", choice["modifier"])} | #{choice["difficulty"]}, target #{choice["target"]}]"
+      def odds(choice, roll = nil)
+        modifier = choice["modifier"] || roll&.fetch("modifier")
+        "[#{choice["stat"]}#{format(" %+d", modifier) if modifier} | #{choice["difficulty"]}, target #{choice["target"]}]"
       end
 
-      def usable_hint(game)
-        " (or use ITEM)" if game["character"]["items"].any? { |item| item["usable"] }
+      def stakes(choice)
+        parts = []
+        parts << "risk: #{[ choice["risk_kind"], choice["risk_name"] ].compact.join(" ")}" if choice["risk_kind"]
+        parts << "reward: #{[ choice["reward_kind"], choice["reward_name"] ].compact.join(" ")}" if choice["reward_kind"] && choice["reward_kind"] != "none"
+        " (#{parts.join("; ")})" if parts.any?
+      end
+
+      def usable_hint(game, kind = nil)
+        " (or use ITEM)" if game["character"]["items"].any? { |item| item["usable"] && (kind.nil? || item["kind"] == kind) }
+      end
+
+      def outcome_scene(game)
+        you = game["party"].find { |player| player["you"] }&.fetch("name")
+        rolled = game["scenes"].select { |scene| scene["roll"] }
+        rolled.reverse.find { |scene| !scene["roll"]["acknowledged"] && scene["active_player"] == you } || rolled.last
       end
 
       def next_step(command)

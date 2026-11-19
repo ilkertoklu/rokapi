@@ -3,11 +3,12 @@ require "test_helper"
 class RematchFlowTest < ActionDispatch::IntegrationTest
   setup do
     @room = game_sessions(:ilker_room)
+    @room.update! length: "medium"
     @room.players.create!(user: users(:sevval))
     @room.players.each { |player| player.ready_up(warrior) }
     @room.update! started_at: 1.hour.ago, ended_at: Time.current
-    @room.scenes.create! position: 1, active_player: players(:ilker_room_host), state: :played, finale: true,
-      title: "The Return", narration: "The caravan bells echo."
+    @room.scenes.create! position: 1, active_player: players(:ilker_room_host), state: :played,
+      title: "The Return", narration: "The caravan bells echo.", epilogue: "So ends the tale."
     @room.update! outcome: "victory"
   end
 

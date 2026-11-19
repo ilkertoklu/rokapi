@@ -31,7 +31,7 @@ class PlacesTest < ApplicationSystemTestCase
 
     click_on "The Lighthouse Boy"
     assert_selector ".adventure__scene", count: 2
-    assert_text "What came of climb the broken stair."
+    assert_text "So ends The Lighthouse Boy."
   end
 
   test "the finale of a game in a fourth place says it is new" do

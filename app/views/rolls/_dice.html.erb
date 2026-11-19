@@ -1,8 +1,8 @@
-<%# locals: (choice:, roll:, character:, game_session:) -%>
+<%# locals: (choice:, character:, game_session:) -%>
 <div class="dice">
   <h1 class="dice__prompt"><%= choice.label %></h1>
 
-  <%= render "rolls/die", roll: roll %>
+  <%= render "rolls/die", roll: nil %>
 
   <dl class="dice__facts">
     <div>
@@ -30,19 +30,34 @@
         </dd>
       </div>
     <% end %>
+    <% if choice.showdown? %>
+      <% { t("rolls.terms.edges") => game_session.edge_modifier, t("rolls.terms.standings") => game_session.standing_modifier, t("rolls.terms.vigor") => game_session.vigor }.each do |term, value| %>
+        <div>
+          <dt><%= term %></dt>
+          <dd class="dice__bonus"><%= tag.span signed_number(value), class: [ "dice__modifier", "dice__modifier--negative": value.negative? ] %></dd>
+        </div>
+      <% end %>
+    <% else %>
+      <div>
+        <dt><%= t(".stakes") %></dt>
+        <dd class="dice__bonus"><%= [ reward_label(choice), risk_label(choice) ].compact.join(" · ") %></dd>
+      </div>
+    <% end %>
+    <% if character.items.aid.used_since(choice.chosen_at).exists? %>
+      <div>
+        <dt><%= t("rolls.terms.aid") %></dt>
+        <dd class="dice__bonus"><span class="dice__modifier"><%= signed_number(Roll::Rules::AID) %></span></dd>
+      </div>
+    <% end %>
   </dl>
 </div>
 
 <div class="stage__footer">
-  <% if roll.nil? %>
-    <%= button_to game_session_roll_path(game_session), class: "btn btn--primary",
-          aria: { keyshortcuts: "Enter" }, data: { controller: "hotkey", action: "keydown.enter@document->hotkey#click" } do %>
-      <%= t(".roll") %> <kbd class="key" aria-hidden="true">↵</kbd>
-    <% end %>
-  <% elsif roll.stalled? %>
-    <%= render "game_sessions/stalled", game_session: game_session,
-          hint: t(".stalled") %>
-  <% else %>
-    <%= render "game_sessions/writing", text: t(".resolving") %>
+  <%= button_to game_session_roll_path(game_session), class: "btn btn--primary",
+        aria: { keyshortcuts: "Enter" }, data: { controller: "hotkey", action: "keydown.enter@document->hotkey#click" } do %>
+    <%= t(".roll") %> <kbd class="key" aria-hidden="true">↵</kbd>
+  <% end %>
+  <% if character.items.carried.any? %>
+    <button class="btn btn--ghost" data-action="sheet#open"><%= t(".use_item") %></button>
   <% end %>
 </div>

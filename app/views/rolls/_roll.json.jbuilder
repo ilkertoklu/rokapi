@@ -1,4 +1,3 @@
-json.(roll, :value, :modifier, :status_modifier, :total, :target, :success, :grade, :resolution, :effects)
-json.resolved roll.resolved?
+json.(roll, :value, :modifier, :status_modifier, :item_modifier, :edge_modifier, :standing_modifier, :vigor, :total, :target, :grade, :effects)
+json.success roll.success?
 json.acknowledged roll.acknowledged?
-json.stalled roll.stalled?

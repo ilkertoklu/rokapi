@@ -4,8 +4,9 @@ class RollsHelperTest < ActionView::TestCase
   setup do
     scene = game_sessions(:ilker_solo).scenes.create! position: 1, active_player: players(:ilker_solo_host),
       state: :choosing, title: "Trial"
-    choice = scene.choices.create! label: "Try it", stat: "strength", modifier: 3, target: 14
-    @roll = choice.create_roll! player: players(:ilker_solo_host), value: 14, status_modifier: 0
+    choice = scene.choices.create! label: "Try it", stat: "strength", target: 13
+    Roll.insert!({ choice_id: choice.id, player_id: players(:ilker_solo_host).id, value: 14, effects: [] })
+    @roll = choice.reload.roll
   end
 
   test "the reel comes to rest on the rolled value and never reshuffles" do
@@ -24,7 +25,6 @@ class RollsHelperTest < ActionView::TestCase
     assert_equal "CRITICAL SUCCESS!", outcome_verdict(@roll)
 
     @roll.value = 1
-    @roll.success = false
     assert_equal "CATASTROPHE!", outcome_verdict(@roll)
   end
 end

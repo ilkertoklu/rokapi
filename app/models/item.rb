@@ -1,38 +1,30 @@
 class Item < ApplicationRecord
   class Unusable < StandardError; end
 
-  MINIMUM_USES = 1
-
   belongs_to :character
 
-  enum :kind, %w[instant passive quest].index_by(&:itself)
+  enum :kind, %w[heal aid].index_by(&:itself)
 
-  normalizes :description, with: ->(description) { description.presence }
-
-  scope :carried, -> { where(uses_left: nil).or(where(uses_left: 1..)) }
-  scope :usable, -> { instant.where(uses_left: 1..) }
+  scope :carried, -> { where(used_at: nil) }
+  scope :usable, -> { carried }
   scope :used_since, ->(time) { where(used_at: time..) }
 
   def usable?
-    instant? && uses_left.to_i.positive?
+    used_at.nil?
   end
 
   def use
     transaction do
-      raise Unusable if character.player.fallen?
-      raise Unusable if self.class.usable.where(id: id).update_all([ "uses_left = uses_left - 1, used_at = ?", Time.current ]).zero?
+      raise Unusable if character.fallen?
+      raise Unusable if aid? && !character.game_session.current_scene&.rolling?
+      raise Unusable if self.class.carried.where(id: id).update_all(used_at: Time.current).zero?
 
       reload
-      character.adjust_hp hp_effect
+      heal? ? character.adjust_hp(hp_effect) : 0
     end
   end
 
   def summary
-    case
-    when instant? then "#{name} (instant: #{format('%+d', hp_effect)} health, #{uses_left} #{"use".pluralize(uses_left)})"
-    when quest?   then "#{name} (quest item)"
-    when description.present? then "#{name} (#{description})"
-    else name
-    end
+    heal? ? "#{name} (+#{hp_effect} ❤)" : "#{name} (+#{hp_effect})"
   end
 end

@@ -3,10 +3,8 @@ class Narrator::Conversation < ApplicationRecord
 
   belongs_to :game_session
 
-  enum :purpose, %w[narration planning].index_by(&:itself)
-
-  def forget_last_exchange
-    messages.reload.last(2).each(&:destroy)
-    reload
+  def forget_reply
+    reply = messages.order(:id).last
+    reply.destroy if reply&.role == "assistant" && !reply.tool_call?
   end
 end

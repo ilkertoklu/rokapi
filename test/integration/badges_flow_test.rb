@@ -56,7 +56,7 @@ class BadgesFlowTest < ActionDispatch::IntegrationTest
     one = count_queries { get my_profile_path }
 
     3.times do |index|
-      game_session = GameSession.create!(creator: users(:ilker), max_players: 5, length: "long", surprise: true)
+      game_session = GameSession.create!(creator: users(:ilker), room: true, length: "long", surprise: true)
       guest = game_session.players.create!(user: users(:deniz))
       host = game_session.host
       [ host, guest ].each { ready_warrior it }
@@ -107,6 +107,7 @@ class BadgesFlowTest < ActionDispatch::IntegrationTest
   test "a party's finale names each player's own badges" do
     room = game_sessions(:ilker_room)
     host, guest = players(:ilker_room_host), players(:deniz_room_guest)
+    room.update! length: "medium"
     [ host, guest ].each { ready_warrior it }
     guest.character.update! hp: 1
     tell_adventure room, title: "The Drowned Bell", turns: [ [ guest, "The Quay", "Hail the ferryman", 14 ], [ host, "The Belfry", "Ring the drowned bell", 20 ] ]

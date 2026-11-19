@@ -14,10 +14,12 @@
 
   <% if roll %>
     <%= render "rolls/move", roll: roll, party: party %>
+  <% elsif (accusation = finale.chosen_choice) %>
+    <p class="finale__move finale__move--failure"><em><%= accusation.label %></em> <strong><%= t(".wrong_accusation") %></strong></p>
   <% end %>
 
   <div class="finale__closing">
-    <%= simple_format h(finale.closing) %>
+    <%= simple_format h(finale.epilogue) %>
   </div>
 
   <hr>

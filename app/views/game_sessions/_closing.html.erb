@@ -1,0 +1,8 @@
+<%# locals: (scene:) -%>
+<%= render "scenes/location", scene: scene %>
+
+<div class="narration">
+  <%= render "scenes/narrator", scene: scene %>
+</div>
+
+<%= render "game_sessions/waiting", scene: scene, text: t(".writing_the_ending") %>

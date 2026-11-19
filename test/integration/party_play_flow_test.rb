@@ -4,24 +4,15 @@ class PartyPlayFlowTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
   setup do
-    @room = game_sessions(:ilker_room)
+    @room = write_plot(game_sessions(:ilker_room))
   end
 
   test "two players take turns, each watching the other's scene" do
-    first_scene = start_with(SCENE_RESPONSE).sole
+    first_scene = start_with(offering(choices: moves), PROSE).first
 
-    assert_includes first_scene["system"], "The party, who travel together and take turns:\n- Ilker: "
-    assert_includes first_scene["system"], "\n- Deniz: "
-    assert_includes first_scene["system"], 'Speak to the one whose turn it is as "you", even where the plan and my messages use their name, and call the others by name'
-    assert_equal <<~CUE.chomp, first_scene["prompt"]
-      Scene 1 of 7, the story's first half, Ilker's turn.
-      This is the opening, as the plan's opening has it.
-      Show where Ilker is and why, and the one or two people Ilker meets there, saying who they are.
-      End on the trouble landing on Ilker, so the reader knows what is at stake.
-      Reveal nothing of what the plan hides, and let no one's look or manner give it away.
-      Ilker, human warrior (background: soldier): 31/31 health; carries Longsword, Round shield; no statuses.
-      In the scene with Ilker: Deniz, human warrior (background: soldier), 31/31 health.
-    CUE
+    assert_includes first_scene["instructions"], "The party, who take turns:\n- Ilker: human warrior (background: soldier)\n- Deniz: "
+    assert_includes first_scene["input"].last["content"], "Ilker's turn."
+    assert_includes first_scene["input"].last["content"], "[Also up: Deniz.]"
 
     sign_in_as users(:ilker)
     get game_session_path(@room), as: :json
@@ -29,128 +20,97 @@ class PartyPlayFlowTest < ActionDispatch::IntegrationTest
     assert game["multiplayer"]
     assert game["your_turn"]
     assert_equal [ [ "Ilker", true ], [ "Deniz", false ] ], game["party"].map { it.values_at("name", "you") }
-    assert_equal "Ilker", game["scenes"].sole["active_player"]
 
     sign_in_as users(:deniz)
     get game_session_path(@room), as: :json
     assert_not response.parsed_body["your_turn"]
+    assert_equal "watching", response.parsed_body["step"]
 
     choice = @room.current_scene.choices.find_by!(stat: "strength")
     post game_session_choice_selection_path(@room, choice), as: :json
     assert_response :forbidden
 
     get game_session_path(@room)
-    assert_select ".party__turn", text: "Ilker’s turn"
-    assert_select ".watch", text: /Ilker is deciding/
     assert_select ".choice", count: 0
 
     sign_in_as users(:ilker)
     get game_session_path(@room)
-    assert_select ".party__turn", text: "Ilker"
-    assert_select ".choice", count: 3
+    assert_select ".choice", count: 2
 
     post game_session_choice_selection_path(@room, choice), as: :json
     assert_response :no_content
+    with_die(15) { post game_session_roll_path(@room), as: :json }
+    assert_response :no_content
 
-    sign_in_as users(:deniz)
-    get game_session_path(@room)
-    assert_select ".feed__action", text: /Force the drawer open/
-    assert_select ".watch", text: /Ilker is rolling/
-    assert_select ".d20", count: 0
+    second_scene = @room.reload.current_scene
+    assert_equal players(:deniz_room_guest), second_scene.active_player
 
-    sign_in_as users(:ilker)
-    outcome = stub_llm(OUTCOME_RESPONSE) do
-      perform_enqueued_jobs { post game_session_roll_path(@room), as: :json }
-    end.sole
-    assert_includes outcome["prompt"], "\nIn the scene with Ilker: Deniz, human warrior (background: soldier), 31/31 health.\n"
-
-    sign_in_as users(:deniz)
-    get game_session_path(@room)
-    assert_select ".feed__resolution", text: "The drawer opens, but you cut your hand."
-    assert_select ".watch", text: /Ilker is reading the outcome/
-
-    sign_in_as users(:ilker)
-    second_scene = stub_llm(SECOND_SCENE_RESPONSE) do
-      perform_enqueued_jobs { post game_session_acknowledgement_path(@room), as: :json }
-    end.sole
-    assert second_scene["prompt"].include?("\n\nScene 2 of 7, the story's first half, Deniz's turn.\nNo clue found yet.\nDeniz, human warrior (background: soldier): ")
-    assert_includes second_scene["prompt"], "<user>\nScene 1 of 7, the story's first half.\nIlker chose \"Force the drawer open\""
-
-    get game_session_path(@room), as: :json
-    game = response.parsed_body
-    assert_not game["your_turn"]
-    assert_equal "Deniz", game["scenes"].last["active_player"]
+    cue = stub_llm(offering(choices: moves(edge: true)), PROSE) { perform_enqueued_jobs }.first["input"].last["content"]
+    assert_includes cue, "[Roll] Ilker tried \"Lift the sluice gate\": a success."
+    assert_includes cue, "Deniz's turn."
 
     sign_in_as users(:deniz)
     get game_session_path(@room), as: :json
     assert response.parsed_body["your_turn"]
+    assert_equal "choosing", response.parsed_body["step"]
 
-    choice = @room.current_scene.choices.find_by!(stat: "wisdom")
-    post game_session_choice_selection_path(@room, choice), as: :json
+    post game_session_choice_selection_path(@room, second_scene.choices.find_by!(stat: "charisma")), as: :json
     assert_response :no_content
   end
 
-  test "a hero who falls mid-story leaves the turns to the others, and the finale shows the fallen" do
-    start_with(SCENE_RESPONSE)
+  test "a fallen hero misses turns, rises when the turns come back, and the finale shows who fell" do
+    start_with(offering(choices: moves), PROSE)
     players(:ilker_room_host).character.update! hp: 3
 
     sign_in_as users(:ilker)
     post game_session_choice_selection_path(@room, @room.current_scene.choices.first), as: :json
-    stub_llm(OUTCOME_RESPONSE) do
-      with_die(2) { perform_enqueued_jobs { post game_session_roll_path(@room), as: :json } }
-    end
+    with_die(1) { post game_session_roll_path(@room), as: :json }
 
     get game_session_path(@room), as: :json
     game = response.parsed_body
     assert_nil game["outcome"]
     assert_equal [ [ "Ilker", false ], [ "Deniz", true ] ], game["party"].map { it.values_at("name", "alive") }
+    assert_equal players(:deniz_room_guest), @room.reload.current_scene.active_player
 
-    second_scene = stub_llm(SECOND_SCENE_RESPONSE) do
-      perform_enqueued_jobs { post game_session_acknowledgement_path(@room), as: :json }
-    end.sole
-    assert_not_includes second_scene["prompt"], "In the scene with Deniz"
-    assert_equal players(:deniz_room_guest), @room.current_scene.active_player
+    @room.current_scene.update! state: :played
+    third = advance_to(@room, 3)
+    assert_equal players(:deniz_room_guest), third.active_player, "a fallen opening hero leaves the bond scene to the turns"
+    assert_equal [ "Ilker" ], third.events["risen"]
+    assert players(:ilker_room_host).character.reload.hp.positive?
 
-    @room.current_scene.update! position: @room.scene_budget
-    sign_in_as users(:deniz)
-    post game_session_choice_selection_path(@room, @room.current_scene.choices.first), as: :json
-    stub_llm(ENDING_RESPONSE) do
-      with_die(2) { perform_enqueued_jobs { post game_session_roll_path(@room), as: :json } }
-    end
-
+    @room.update! outcome: "defeat", ended_at: Time.current
+    players(:ilker_room_host).character.update! hp: 0
+    @room.rolls.each(&:acknowledge)
     get game_session_path(@room)
-    assert_select ".finale__outcome", text: "Victory"
+    assert_select ".finale__outcome", text: "Defeat"
     assert_select ".highlights div", text: /Alive\s*1/
     assert_select ".roster__member--fallen", text: /Ilker/
-    assert_select ".roster__member:not(.roster__member--fallen)", text: /Deniz/
   end
 
   test "solo play shows no party" do
+    game_session = write_plot(game_sessions(:ilker_solo))
     sign_in_as users(:ilker)
-    game_sessions(:ilker_solo).advance
-    game_sessions(:ilker_solo).current_scene.update! state: :choosing, title: "The Old Inn"
+    game_session.advance
+    game_session.current_scene.update! state: :choosing, title: "The Old Inn"
 
-    get game_session_path(game_sessions(:ilker_solo))
+    get game_session_path(game_session)
     assert_select ".party", count: 0
-    assert_select ".choice", count: 0
     assert_select ".action-panel"
   end
 
   private
+    def moves(edge: false)
+      [ { label: "Lift the sluice gate", stat: "strength", reward: { kind: edge ? "edge" : "none" } },
+        { label: "Ask Bera about the wheel", stat: "charisma", risk: { kind: "bane", name: "Shaken" } } ]
+    end
+
     def start_with(*replies)
       [ users(:ilker), users(:deniz) ].each do |user|
         sign_in_as user
-        post game_session_character_path(@room), params: { character: warrior }, as: :json
+        post game_session_character_path(@room), params: { character: { race: "human", klass: "warrior", background: "soldier", stats: Character::Klass.fetch("warrior").suggested_stats } }, as: :json
         assert_response :created
       end
 
-      stub_llm(*replies) do
-        perform_enqueued_jobs { @room.start }
-      end
-    end
-
-    def warrior
-      { race: "human", klass: "warrior", background: "soldier",
-        stats: Character::Klass.fetch("warrior").base_stats.merge("strength" => 16, "constitution" => 15, "charisma" => 14) }
+      stub_llm(*replies) { perform_enqueued_jobs { @room.start } }
     end
 end

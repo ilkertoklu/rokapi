@@ -3,11 +3,12 @@ json.multiplayer @adventure.multiplayer?
 json.hero adventure_hero(@adventure)&.summary
 
 json.scenes @scenes do |scene|
-  json.(scene, :position, :title, :location, :narration, :finale)
+  json.(scene, :position, :title, :location, :narration)
+  json.showdown scene.showdown?
 
   if (choice = scene.chosen_choice)
     json.choice do
-      json.(choice, :label, :stat, :modifier, :target, :difficulty)
+      json.(choice, :label, :stat, :target, :difficulty)
       json.by scene.active_player.name
     end
   else
@@ -20,6 +21,8 @@ json.scenes @scenes do |scene|
     json.roll nil
   end
 end
+
+json.epilogue @scenes.last&.epilogue
 
 json.party @adventure.party do |player|
   json.name player.name

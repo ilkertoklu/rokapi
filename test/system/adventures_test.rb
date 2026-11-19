@@ -27,9 +27,9 @@ class AdventuresTest < ApplicationSystemTestCase
     click_on "The Lighthouse Boy"
     assert_selector ".adventure__scene", count: 2
     assert_text "The Old Inn opens before you."
-    assert_text "What came of read the dusty ledger."
+    assert_selector ".adventure__scene .finale__move", text: /Read the dusty ledger\s+SUCCESS/
     assert_selector ".finale__outcome", text: "VICTORY"
-    assert_text "What came of climb the broken stair."
+    assert_text "So ends The Lighthouse Boy."
     assert_no_text "Walk away from"
 
     click_on "Back"
@@ -37,7 +37,7 @@ class AdventuresTest < ApplicationSystemTestCase
     assert_selector ".adventure__scene", count: 2
     assert_selector ".adventure__scene .finale__move", text: /Hail the ferryman\s+D\s+Deniz\s+SUCCESS/
     assert_selector ".finale__outcome", text: "DEFEAT"
-    assert_text "What came of ring the drowned bell."
+    assert_text "So ends The Drowned Bell."
     assert_selector ".roster__member", text: "Deniz"
   end
 

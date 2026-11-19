@@ -3,7 +3,12 @@ class GameSession < ApplicationRecord
 
   belongs_to :creator, class_name: "User", default: -> { Current.user }
 
-  include Clues, Dealt, Joinable, Planned, Rematchable
+  attribute :tone, Catalog::Type.new(Tone), default: "balanced"
+  attribute :length, Catalog::Type.new(Length), default: "medium"
+  attribute :bond, Catalog::Type.new(Bond), default: "debt"
+  attribute :locale, default: -> { I18n.locale }
+
+  include Dealt, Joinable, Plotted, Progressing, Rematchable
 
   LATEST = 5
 
@@ -11,15 +16,12 @@ class GameSession < ApplicationRecord
   has_many :choices, through: :scenes
   has_many :rolls, through: :choices
   has_many :players, dependent: :destroy
-  has_many :conversations, class_name: "Narrator::Conversation", dependent: :destroy
-  has_one :conversation, -> { narration }, class_name: "Narrator::Conversation"
+  has_one :conversation, class_name: "Narrator::Conversation", dependent: :destroy
+  has_many :usages, as: :owner, class_name: "RubyLLM::ActiveRecord::Usage", dependent: :delete_all
 
-  enum :tone, Tone.keys.index_by(&:itself), default: "balanced", validate: true
-  enum :length, Length.keys.index_by(&:itself), default: "medium", validate: true
   enum :outcome, %w[victory defeat].index_by(&:itself), prefix: true
 
-  attribute :locale, default: -> { I18n.locale }
-
+  validates :tone, :length, :bond, presence: true
   validates :locale, inclusion: { in: I18n.available_locales.map(&:to_s) }
 
   scope :ongoing, -> { where(ended_at: nil) }
@@ -35,11 +37,15 @@ class GameSession < ApplicationRecord
   end
 
   def host
-    player_for(creator)
+    player_for(creator) || players.in_join_order.first
   end
 
   def party
     players.in_join_order.includes(:user, :character)
+  end
+
+  def heroes
+    party.select(&:ready?)
   end
 
   def everyone_ready?
@@ -61,32 +67,17 @@ class GameSession < ApplicationRecord
     begin_play if !multiplayer? && !started? && everyone_ready?
   end
 
-  def advance
-    scenes.create!(position: scenes.maximum(:position).to_i + 1, active_player: next_active_player).narrate_later
-  end
-
   def dice_rolled
     @dice_rolled ||= rolls.count
   end
 
-  def scene_budget
-    Length.fetch(length).scenes
-  end
-
-  def tone_label
-    Tone.fetch(tone).label
-  end
-
-  def length_label
-    Length.fetch(length).label
-  end
-
-  def length_estimate
-    Length.fetch(length).estimate
-  end
+  def scene_budget = length.scenes
+  def tone_label = tone.label
+  def length_label = length.label
+  def length_estimate = length.estimate
 
   def cost
-    RubyLLM::Cost.aggregate(conversations.includes(:ruby_llm_usages).map(&:cost))
+    RubyLLM::Cost.aggregate(usages.map(&:cost))
   end
 
   def current_scene
@@ -94,31 +85,34 @@ class GameSession < ApplicationRecord
   end
 
   def stalled_narration
-    scene = current_scene
-    [ scene&.roll, scene ].compact.find(&:stalled?)
+    current_scene if current_scene&.stalled?
   end
 
   def step_for(player)
     scene = current_scene
-    roll = scene&.roll
+    roll = player.rolls.order(:id).last
 
     case
     when lobby? then "lobby"
     when !player.ready? then "character"
     when scene.nil? then "opening"
     when finished? then "finished"
-    when scene.narrator_writing? then "writing"
-    when roll&.narrator_writing? then "resolving"
-    when !scene.turn_of?(player) then "watching"
+    when roll&.unseen? then "outcome"
     when stalled_narration then "stalled"
+    when scene.narrator_writing? then "writing"
+    when !scene.turn_of?(player) then "watching"
     when scene.choosing? then "choosing"
     when scene.rolling? then "rolling"
-    when roll&.unseen? then "outcome"
+    else "watching"
     end
   end
 
   def finished?
     ended_at.present?
+  end
+
+  def concluded?
+    outcome.present?
   end
 
   def finish
@@ -130,27 +124,13 @@ class GameSession < ApplicationRecord
   end
 
   def resume_narration
-    if (stalled = stalled_narration)
-      stalled.resume_narration
-    elsif current_scene&.narrating?
-      current_scene.narrate_later
-    end
+    scene = current_scene
+    scene.resume_narration if scene&.stalled? || scene&.narrating? || (concluded? && !finished?)
   end
 
   private
     def begin_play
       update! started_at: Time.current
       advance
-    end
-
-    def next_active_player
-      previous = current_scene&.active_player
-
-      if previous.nil?
-        host
-      else
-        party = players.in_join_order.to_a
-        party.rotate(party.index(previous) + 1).find(&:standing?)
-      end
     end
 end

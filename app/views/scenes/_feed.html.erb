@@ -1,25 +1,14 @@
 <%# locals: (scene:) -%>
-<% if (choice = scene.chosen_choice) %>
-  <% actor = scene.active_player %>
-  <% roll = scene.roll %>
+<% previous = scene.game_session.scenes.find_by(position: scene.position - 1) %>
+<% if (roll = previous&.roll) %>
   <div class="feed">
     <p class="feed__action">
-      <%= player_avatar actor, "avatar--tiny" %>
-      <span><%= choice.label %></span>
+      <%= player_avatar roll.player, "avatar--tiny" %>
+      <span><%= roll.choice.label %></span>
+      <strong><%= outcome_verdict(roll) %></strong>
     </p>
-
-    <% if roll&.resolved? %>
-      <%= simple_format h(roll.resolution), class: "feed__resolution" %>
-
-      <% roll.items_gained.each do |gain| %>
-        <div class="feed__gain">
-          <span class="feed__gain-icon"><%= render "glyph", name: item_glyph(gain["kind"]) %></span>
-          <div>
-            <span class="overline"><%= t(".added_to_inventory") %></span>
-            <p><%= t(".found_by", item: gain["name"], name: actor.name) %></p>
-          </div>
-        </div>
-      <% end %>
+    <% roll.effects.each do |effect| %>
+      <% if (line = effect_line(effect)) %><p class="feed__gain"><%= line %></p><% end %>
     <% end %>
   </div>
 <% end %>

@@ -1,8 +1,7 @@
 module ItemsHelper
   def item_glyph(kind)
     case kind
-    when "instant" then "flask"
-    when "quest" then "book"
+    when "heal" then "flask"
     else "pack"
     end
   end

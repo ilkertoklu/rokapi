@@ -41,6 +41,7 @@ class User::BadgesTest < ActiveSupport::TestCase
   end
 
   test "a party of five all standing at the end earns it for all five" do
+    @room.update! length: "medium"
     party = full_party
     tell_adventure @room, title: "The Drowned Bell", turns: party.map { [ it, "The Quay", "Hail", 14 ] }
 
@@ -83,7 +84,7 @@ class User::BadgesTest < ActiveSupport::TestCase
     long = finish_solo turns: [ 14, 15 ], length: "long"
     assert_includes badges_of(@ilker), "no_items"
 
-    long.players.first.character.items.create! name: "Tonic", kind: "instant", hp_effect: 3, uses_left: 0, used_at: Time.current
+    long.players.first.character.items.create! name: "Tonic", kind: "heal", hp_effect: 3, used_at: Time.current
     assert_not_includes badges_of(@ilker), "no_items"
   end
 
@@ -93,7 +94,7 @@ class User::BadgesTest < ActiveSupport::TestCase
     tell_adventure @room, title: "The Drowned Bell", turns: [ [ players(:ilker_room_host), "The Quay", "Hail", 14 ] ]
     assert_includes badges_of(@ilker), "no_items"
 
-    players(:deniz_room_guest).character.items.create! name: "Tonic", kind: "instant", hp_effect: 3, uses_left: 1, used_at: Time.current
+    players(:deniz_room_guest).character.items.create! name: "Tonic", kind: "aid", hp_effect: 2, used_at: Time.current
     assert_not_includes badges_of(@ilker), "no_items"
   end
 
@@ -110,7 +111,7 @@ class User::BadgesTest < ActiveSupport::TestCase
     tell_adventure @solo, title: "The Lighthouse Boy", turns: [ [ @host, "The Inn", "Read the ledger", 8 ], [ @host, "The Stair", "Climb", 14 ] ]
     assert_includes badges_of(@ilker), "every_roll"
 
-    @solo.rolls.first.update! success: false
+    @solo.rolls.first.update! value: 2
     assert_not_includes badges_of(@ilker), "every_roll"
   end
 

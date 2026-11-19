@@ -1,0 +1,54 @@
+tr:
+  roll:
+    grades:
+      success: BAŞARI
+  choice:
+    difficulties:
+      showdown: Final
+    risks:
+      health: "Risk: can"
+      bane: "Risk: %{name}"
+      lose_item: "Risk: %{name} gider"
+      standing: "Risk: %{name} karşına geçer"
+    rewards:
+      aid: "Kazanç: %{name}"
+      heal: "Kazanç: %{name}"
+      edge: "Kazanç: bir koz"
+      standing: "Kazanç: %{name} yanına geçer"
+  scene:
+    shaken: Sarsılmış
+  rolls:
+    dice:
+      stakes: Ortadaki
+      use_item: Eşya kullan
+    effects:
+      harm: "−%{amount} can"
+      lose_item: "%{name} gitti"
+      gain_item: "%{name} kazanıldı"
+      bane: "%{name} (%{modifier}, iki zar)"
+      edge: Bir koz kazanıldı
+      clock: Dert ilerliyor
+      standing_with: "%{name} artık yanında"
+      standing_against: "%{name} artık karşında"
+      standing_neutral: "%{name} artık yanında değil"
+    terms:
+      statuses: durumlar
+      aid: yardım
+      edges: kozlar
+      standings: yandaşlar
+      vigor: güç
+  characters:
+    sheet:
+      heals: "%{amount} can verir"
+      aids: "Bir zara +%{amount}"
+  game_sessions:
+    setup:
+      bond: Kahramanının bağı
+    closing:
+      writing_the_ending: Anlatıcı sonu yazıyor
+    ending:
+      wrong_accusation: Yanlış kişi
+    items:
+      uses:
+        use:
+          aid_ready: "Bu zara +%{amount}"

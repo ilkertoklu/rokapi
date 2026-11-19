@@ -1,5 +1,6 @@
 ilker_hero:
   player: ilker_solo_host
+  name: Ilker
   race: human
   klass: warrior
   background: soldier
@@ -15,6 +16,7 @@ ilker_hero:
 
 deniz_hero:
   player: deniz_solo_host
+  name: Deniz
   race: human
   klass: healer
   background: soldier

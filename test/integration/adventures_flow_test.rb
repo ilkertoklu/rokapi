@@ -5,7 +5,7 @@ class AdventuresFlowTest < ActionDispatch::IntegrationTest
     @solo = game_sessions(:ilker_solo)
     @host = players(:ilker_solo_host)
     tell_adventure @solo, title: "The Lighthouse Boy", ended_at: 2.days.ago, turns: [
-      [ @host, "The Old Inn", "Read the dusty ledger", 15 ],
+      [ @host, "The Old Inn", "Read the dusty ledger", 5 ],
       [ @host, "The Lighthouse", "Climb the broken stair", 3 ]
     ]
 
@@ -19,7 +19,7 @@ class AdventuresFlowTest < ActionDispatch::IntegrationTest
   end
 
   test "the shelf lists finished adventures newest first and leaves ongoing ones off" do
-    game_sessions(:deniz_solo).update! title: "Someone else's story"
+    game_sessions(:deniz_solo).update! plot_title: "Someone else's story"
     sign_in_as users(:ilker)
 
     get my_adventures_path
@@ -42,13 +42,13 @@ class AdventuresFlowTest < ActionDispatch::IntegrationTest
     assert_select ".adventure__scene h2", count: 2
     assert_select ".adventure__scene:first-of-type h2", text: "The Old Inn"
     assert_select ".adventure__scene .narration__body", text: /The Old Inn opens before you/
-    assert_select ".adventure__scene .finale__move", text: /Read the dusty ledger\s+BRILLIANT SUCCESS/
-    assert_select ".adventure__scene .narration__body", text: /What came of read the dusty ledger/
+    assert_select ".adventure__scene .finale__move", text: /Read the dusty ledger\s+FAILURE/
+    assert_select ".adventure__scene .outcome__effect--harm", text: "−3 health"
     assert_select ".adventure__scene .avatar", count: 0
 
     assert_select ".finale__outcome", text: "Victory"
     assert_select ".finale__move", text: /Climb the broken stair\s+HEAVY FAILURE/
-    assert_select ".finale__closing", text: /What came of climb the broken stair/
+    assert_select ".finale__closing", text: /So ends The Lighthouse Boy/
     assert_select ".highlights", text: /Duration\s+25 min\s+Dice rolled\s+2/
 
     assert_no_match "Walk away from", response.body
@@ -80,9 +80,9 @@ class AdventuresFlowTest < ActionDispatch::IntegrationTest
   end
 
   test "the closing of an adventure whose finale had no roll is told once" do
-    finale = @solo.scenes.find_by!(finale: true)
+    finale = @solo.scenes.chronological.last
     finale.chosen_choice.destroy!
-    finale.update! narration: "The tide takes the lighthouse at dawn."
+    finale.update! epilogue: "The tide takes the lighthouse at dawn."
     sign_in_as users(:ilker)
 
     get my_adventure_path(@solo)
@@ -106,14 +106,14 @@ class AdventuresFlowTest < ActionDispatch::IntegrationTest
 
   test "the story stays in the language it was played in while the labels follow the reader" do
     @solo.update! locale: "tr"
-    @solo.scenes.find_by!(position: 1).update! narration: "Han kapısı gıcırdıyor."
+    @solo.scenes.chronological.first.update! narration: "Han kapısı gıcırdıyor."
     sign_in_as users(:ilker)
     patch locale_path, params: { locale: "tr" }
 
     get my_adventure_path(@solo)
 
     assert_select ".adventure__scene .narration__body", text: /Han kapısı gıcırdıyor/
-    assert_select ".adventure__scene .finale__move", text: /Read the dusty ledger\s+PARLAK BAŞARI/
+    assert_select ".adventure__scene .finale__move", text: /Read the dusty ledger\s+BAŞARISIZ/
     assert_select ".finale__outcome", text: "Zafer"
   end
 
@@ -138,13 +138,11 @@ class AdventuresFlowTest < ActionDispatch::IntegrationTest
     get my_adventure_path(@room)
     short = count_queries { get my_adventure_path(@room) }
 
-    finale = @room.scenes.find_by!(finale: true)
-    finale.update! finale: false, position: 5
-    3.upto(4) do |position|
+    4.upto(5) do |position|
       scene = @room.scenes.create! position: position, active_player: @guest, state: :played, title: "Stop #{position}", narration: "On."
-      scene.choices.create!(label: "Press on", stat: "strength", target: 10, chosen_at: Time.current).create_roll! player: @guest, value: 9, resolution: "Onward."
+      choice = scene.choices.create!(label: "Press on", stat: "strength", target: 10, chosen_at: Time.current)
+      Roll.insert!({ choice_id: choice.id, player_id: @guest.id, value: 9, effects: [ { "kind" => "harm", "amount" => 2 } ] })
     end
-    finale.update! finale: true
 
     assert_equal short, count_queries { get my_adventure_path(@room) }
     assert_select ".adventure__scene", count: 4
@@ -181,7 +179,9 @@ class AdventuresFlowTest < ActionDispatch::IntegrationTest
     assert_equal [ "Ilker", "Deniz" ], adventure["scenes"].map { it.dig("choice", "by") }
     assert_equal "Ring the drowned bell", adventure["scenes"].last.dig("choice", "label")
     assert_equal "critical", adventure["scenes"].last.dig("roll", "grade")
-    assert_equal "What came of ring the drowned bell.", adventure["scenes"].last.dig("roll", "resolution")
+    assert adventure["scenes"].last["showdown"]
+    assert_equal [ "success", [] ], adventure["scenes"].first["roll"].values_at("grade", "effects")
+    assert_equal "So ends The Drowned Bell.", adventure["epilogue"]
     assert_equal [ "Ilker", "Deniz" ], adventure["party"].pluck("name")
   end
 

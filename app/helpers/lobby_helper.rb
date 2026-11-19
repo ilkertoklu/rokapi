@@ -1,6 +1,6 @@
 module LobbyHelper
   def lobby_meta(game_session)
-    t("game_sessions.lobby.meta", players: game_session.max_players,
+    t("game_sessions.lobby.meta", players: game_session.length.party,
       estimate: game_session.length_estimate, tone: lowercase(game_session.tone_label))
   end
 

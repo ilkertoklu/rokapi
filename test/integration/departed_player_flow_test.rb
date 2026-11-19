@@ -8,10 +8,12 @@ class DepartedPlayerFlowTest < ActionDispatch::IntegrationTest
   end
 
   test "a guest who played a turn leaves the story as a departed player" do
+    @room.update! length: "medium"
+    write_plot @room
     sevval = @room.join(users(:sevval))
     @room.players.each { it.ready_up(warrior) }
     @room.start
-    @room.advance
+    2.times { @room.advance }
     deniz = players(:deniz_room_guest)
     play_turn_of deniz
 
@@ -25,10 +27,8 @@ class DepartedPlayerFlowTest < ActionDispatch::IntegrationTest
     assert deniz.character.present?
     assert_equal deniz, @room.rolls.sole.player
 
-    @room.advance
-    @room.advance
-    @room.advance
-    assert_equal [ players(:ilker_room_host), deniz, sevval, players(:ilker_room_host), sevval ],
+    2.times { @room.advance }
+    assert_equal [ players(:ilker_room_host), players(:ilker_room_host), deniz, sevval, players(:ilker_room_host), sevval ],
       @room.scenes.chronological.map(&:active_player)
 
     @room.current_scene.update! state: :choosing, title: "The Stable"
@@ -64,7 +64,7 @@ class DepartedPlayerFlowTest < ActionDispatch::IntegrationTest
       assert_equal player, scene.active_player
 
       scene.update! state: :choosing, title: "The Old Inn"
-      choice = scene.choices.create! label: "Force the drawer open", stat: "strength", modifier: 3, target: 12
+      choice = scene.choices.create! label: "Force the drawer open", stat: "strength", target: 10
       choice.choose
       scene.roll_dice by: player
     end

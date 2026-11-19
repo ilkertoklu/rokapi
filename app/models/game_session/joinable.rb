@@ -4,17 +4,16 @@ module GameSession::Joinable
   class NotFound < StandardError; end
   class Full < StandardError; end
 
-  PARTY_SIZE = 5
   CODE_LENGTH = 4
   JOINABLE_FOR = 24.hours
 
   included do
-    validates :max_players, inclusion: { in: [ 1, PARTY_SIZE ] }
+    attribute :room, :boolean, default: false
 
     scope :rooms, -> { where.not(code: nil) }
     scope :joinable, -> { rooms.unstarted.where(created_at: JOINABLE_FOR.ago..) }
 
-    before_create :assign_code, if: -> { max_players > 1 }
+    before_create :assign_code, if: :room?
   end
 
   class_methods do
@@ -32,7 +31,7 @@ module GameSession::Joinable
   end
 
   def full?
-    players.count >= max_players
+    players.count >= length.party
   end
 
   def join(user)

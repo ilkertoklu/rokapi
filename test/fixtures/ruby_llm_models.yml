@@ -37,3 +37,38 @@ gpt_5_6:
         output_per_million: 20
         cache_read_input_per_million: 0.4
         cache_write_input_per_million: 5
+
+gpt_6_1_sol:
+  model_id: gpt-6.1-sol
+  name: GPT-6.1 Sol
+  provider: openai
+  family: gpt-sol
+  context_window: 1050000
+  max_output_tokens: 128000
+  modalities:
+    input: [ text, image, pdf ]
+    output: [ text ]
+  capabilities: [ function_calling, structured_output, reasoning, vision, tool_choice ]
+  pricing:
+    text_tokens:
+      standard:
+        input_per_million: 5
+        output_per_million: 30
+        cache_read_input_per_million: 0.5
+
+gpt_6_luna:
+  model_id: gpt-6-luna
+  name: GPT-6 Luna
+  provider: openai
+  family: gpt-luna
+  context_window: 1050000
+  max_output_tokens: 128000
+  modalities:
+    input: [ text, image, pdf ]
+    output: [ text ]
+  capabilities: [ function_calling, structured_output, reasoning, vision ]
+  pricing:
+    text_tokens:
+      standard:
+        input_per_million: 0.1
+        output_per_million: 0.5

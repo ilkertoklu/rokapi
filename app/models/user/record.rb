@@ -22,7 +22,7 @@ class User::Record
   end
 
   def party_adventures
-    tally.sum { |(_, max_players), count| max_players > 1 ? count : 0 }
+    tally.sum { |(_, code), count| code ? count : 0 }
   end
 
   def dice_rolled
@@ -43,6 +43,6 @@ class User::Record
     end
 
     def tally
-      @tally ||= finished_adventures.group(:outcome, :max_players).count
+      @tally ||= finished_adventures.group(:outcome, :code).count
     end
 end

@@ -25,8 +25,8 @@ class RoomFlowTest < ActionDispatch::IntegrationTest
     assert_redirected_to game_session_path(room)
     assert room.multiplayer?
     assert_match(/\A\d{4}\z/, room.code)
-    assert_equal GameSession::PARTY_SIZE, room.max_players
-    assert_equal [ %w[ mining_town dry_well indebted_smith ], "dark", "short" ], [ room.card.keys, room.tone, room.length ]
+    assert_not room.full?
+    assert_equal [ %w[ mining_town dry_well indebted_smith ], "dark", "short" ], [ room.card.keys, room.tone.to_s, room.length.to_s ]
     assert_equal room.host, room.players.sole
     assert_not room.started?
   end
@@ -51,6 +51,7 @@ class RoomFlowTest < ActionDispatch::IntegrationTest
 
   test "joining a room by its code" do
     room = game_sessions(:ilker_room)
+    room.update! length: "medium"
     sign_in_as users(:sevval)
 
     get new_game_sessions_join_path
@@ -100,6 +101,7 @@ class RoomFlowTest < ActionDispatch::IntegrationTest
 
   test "a full room turns away a sixth player" do
     room = game_sessions(:ilker_room)
+    room.update! length: "medium"
     3.times { |index| room.join User.create!(email: "friend#{index}@rokapi.test", name: "Friend") }
     sign_in_as users(:sevval)
 

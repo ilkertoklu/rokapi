@@ -34,8 +34,8 @@ class User::Badges
     end
 
     def rolls
-      @rolls ||= Roll.joins(choice: :scene).where(scenes: { game_session_id: game_sessions })
-        .select(:player_id, :value, :success, "scenes.game_session_id", "scenes.finale").group_by(&:game_session_id)
+      @rolls ||= Roll.joins(choice: :scene).where(scenes: { game_session_id: game_sessions }).preload(:choice)
+        .select("rolls.*", "scenes.game_session_id", "scenes.position AS scene_position").group_by(&:game_session_id)
     end
 
     def items_used

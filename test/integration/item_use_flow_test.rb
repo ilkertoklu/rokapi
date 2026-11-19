@@ -14,11 +14,9 @@ class ItemUseFlowTest < ActionDispatch::IntegrationTest
   test "the sheet offers the potion while it lasts" do
     get game_session_path(@game_session)
 
-    assert_select ".character-button__hint", text: "1 item ready"
-    assert_select ".inventory__name", text: "Healing potion"
-    assert_select ".inventory__count [aria-hidden=true]", text: "×1"
-    assert_select ".inventory__count .visually-hidden", text: "1 use left"
-    assert_select ".inventory__badge", text: "Quest item"
+    assert_select ".character-button__hint", text: "3 items ready"
+    assert_select ".inventory__row--heal .inventory__name", text: "Healing potion"
+    assert_select ".inventory__row--aid .inventory__name", text: "Inn ledger"
     assert_select ".statuses", count: 0
   end
 
@@ -37,7 +35,7 @@ class ItemUseFlowTest < ActionDispatch::IntegrationTest
     end
 
     get game_session_path(@game_session)
-    assert_select ".character-button__hint", count: 0
+    assert_select ".character-button__hint", text: "2 items ready"
     assert_select ".inventory__name", text: "Healing potion", count: 0
   end
 
@@ -61,17 +59,25 @@ class ItemUseFlowTest < ActionDispatch::IntegrationTest
     assert_equal 27, @character.reload.hp
   end
 
-  test "a spent, passive or foreign item cannot be used" do
-    items(:healing_potion).update! uses_left: 0
+  test "a spent or foreign item cannot be used" do
+    items(:healing_potion).update! used_at: Time.current
 
     post game_session_item_use_path(@game_session, items(:healing_potion))
     assert_response :not_found
 
-    post game_session_item_use_path(@game_session, items(:longsword))
-    assert_response :not_found
-
     post game_session_item_use_path(@game_session, items(:deniz_potion))
     assert_response :not_found
-    assert_equal 1, items(:deniz_potion).reload.uses_left, "another player's potion must stay untouched"
+    assert items(:deniz_potion).reload.usable?, "another player's potion must stay untouched"
+  end
+
+  test "an aid waits for a roll" do
+    post game_session_item_use_path(@game_session, items(:longsword)), as: :json
+    assert_response :conflict
+    assert items(:longsword).reload.usable?
+
+    @game_session.current_scene.update! state: :rolling
+    post game_session_item_use_path(@game_session, items(:longsword)), as: :json
+    assert_response :no_content
+    assert_not items(:longsword).reload.usable?
   end
 end

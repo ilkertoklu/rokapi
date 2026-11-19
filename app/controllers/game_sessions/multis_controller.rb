@@ -9,7 +9,7 @@ class GameSessions::MultisController < ApplicationController
   end
 
   def create
-    game_session = GameSession.create!(game_session_params.merge(max_players: GameSession::PARTY_SIZE))
+    game_session = GameSession.create!(game_session_params.merge(room: true))
 
     respond_to do |format|
       format.html { redirect_to game_session_path(game_session) }
@@ -24,6 +24,6 @@ class GameSessions::MultisController < ApplicationController
 
   private
     def game_session_params
-      params.expect(game_session: [ :card, :tone, :length ])
+      params.expect(game_session: [ :card, :tone, :length, :bond ])
     end
 end

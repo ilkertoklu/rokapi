@@ -1,4 +1,7 @@
-json.(@game_session, :id, :title, :surprise, :tone, :length, :locale, :scene_budget, :outcome)
+json.(@game_session, :id, :title, :surprise, :locale, :scene_budget, :outcome)
+json.tone @game_session.tone.key
+json.length @game_session.length.key
+json.bond @game_session.bond.key
 json.started @game_session.started?
 
 unless @game_session.surprise?
@@ -14,7 +17,8 @@ json.step @game_session.step_for(@player)
 json.your_turn @game_session.current_scene&.active_player == @player
 json.multiplayer @game_session.multiplayer?
 json.rematch_id @game_session.rematch&.id
-json.(@game_session, :code, :max_players)
+json.(@game_session, :code)
+json.max_players @game_session.length.party
 json.lobby @game_session.lobby?
 json.host @player.host?
 json.everyone_ready @game_session.everyone_ready?

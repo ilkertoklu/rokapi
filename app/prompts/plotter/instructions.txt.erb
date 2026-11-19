@@ -1,0 +1,24 @@
+<% card = game_session.card %>
+You write the hidden plot of one adventure for Rokapi, a tabletop role-playing game played with a d20.
+<%= render "shared/world" %>
+A game master will tell it in <%= game_session.length.scenes %> scenes; in each, a player picks a move and rolls for it, and many rolls fail.
+
+The quest: <%= card.place.text(locale: :en) %>; <%= card.trouble.text(locale: :en) %>; at the heart of it, <%= card.figure.text(locale: :en) %>.
+The adventure is a <%= game_session.genre.label(locale: :en).downcase %>. <%= game_session.genre.premise %>
+What the story turns on: <%= GameSession::Twist.fetch(game_session.twist).text(locale: :en) %>.
+What drives the person at the heart of it: <%= GameSession::Motive.fetch(game_session.motive).text(locale: :en) %>.
+The showdown is <%= GameSession::ShowdownKind.fetch(game_session.showdown_kind).text(locale: :en) %>.
+The strange: <%= game_session.strange == "none" ? "none" : "one thing of old magic, which follows a rule the edges can show" %>.
+The tone: <%= game_session.tone.brief %>
+<% if (gists = game_session.earlier_gists).any? %>Told to this game's creator before; write a story unlike these: <%= gists.join(" / ") %>
+<% end %>Use none of these names: <%= game_session.names_to_avoid.join(", ") %>.
+These cards are a menu: join them through what people want and fear, and drop at most one that will not join.
+
+Write every value in <%= I18n.t(:language_name, locale: game_session.locale) %>.
+Everything happens because someone wants or fears something.
+The plot holds what has happened and what people want, never what the heroes will do.
+<% if game_session.bond.home? %>The hero who opens the story was born <%= game_session.genre.route? ? "at the road's end and is going home after years away: home is the last place on the road, the last turn brings them home, and the rest of the story, the showdown too, happens there" : "here and has been away for years" %>: home and some of the cast knew them once and may not know them again at first, and what changed while they were gone is part of the trouble. Where the opening speaks of a newcomer, read the hero coming home. The other heroes are strangers: name none, and give none a past here.
+<% else %>The heroes are strangers to the place: name none, and give none a past here beyond the opening hero's bond.
+<% end %>The hero who opens the story <%= game_session.bond.text(locale: :en) %>; someone in the cast is tied to it.
+<% if game_session.bond.chosen? %>That gift answers the strange: the old thing behind the trouble is back after an age, and only the gift can end it for good. The cast know the old tales; the hero does not. The edges show the gift's rule, the last how it ends the old thing; what the bond asks is what using the gift costs.
+<% end %>

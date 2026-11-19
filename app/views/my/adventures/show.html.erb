@@ -7,7 +7,7 @@
   <p class="adventure__summary"><%= adventure_summary(@adventure) %></p>
 
   <% party = @adventure.party.to_a if @adventure.multiplayer? %>
-  <%= render partial: "my/adventures/scene", collection: @scenes, locals: { party: party },
+  <%= render partial: "my/adventures/scene", collection: @scenes, locals: { party: party, closing: @scenes.last },
         cached: ->(scene) { [ I18n.locale, scene, scene.chosen_choice&.roll, *party&.map(&:user) ] } %>
 
   <%= render "game_sessions/ending", game_session: @adventure, titled: false %>

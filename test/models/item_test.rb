@@ -6,52 +6,45 @@ class ItemTest < ActiveSupport::TestCase
     @character = @potion.character
   end
 
-  test "using a potion heals up to max hp and spends a use" do
+  test "drinking a potion heals up to max health and spends it" do
     @character.update! hp: 20
 
-    @potion.use
-
+    assert_equal 7, @potion.use
     assert_equal 27, @character.reload.hp
-    assert_equal 0, @potion.uses_left
-    assert @potion.used_at.present?
+    assert_not @potion.usable?
   end
 
-  test "healing never exceeds max hp" do
-    @potion.use
+  test "healing never exceeds max health" do
+    @character.update! hp: @character.max_hp - 2
 
+    assert_equal 2, @potion.use
     assert_equal @character.max_hp, @character.reload.hp
   end
 
-  test "a spent or passive item cannot be used" do
-    @potion.update! uses_left: 0
+  test "a spent item cannot be used again, even from a stale copy" do
+    @character.update! hp: 10
+    stale = Item.find(@potion.id)
+    @potion.use
 
-    assert_raises(Item::Unusable) { @potion.use }
-    assert_raises(Item::Unusable) { items(:longsword).use }
+    assert_raises(Item::Unusable) { stale.use }
+    assert_equal 17, @character.reload.hp
   end
 
   test "a fallen hero cannot drink their way back up" do
     @character.update! hp: 0
 
     assert_raises(Item::Unusable) { @potion.use }
-    assert_equal 0, @character.reload.hp
-    assert_equal 1, @potion.reload.uses_left
+    assert @potion.reload.usable?
   end
 
-  test "a stale copy cannot double-spend the last use" do
-    @character.update! hp: 10
-    stale = Item.find(@potion.id)
+  test "an aid is used only on the roll at hand" do
+    aid = items(:inn_ledger)
+    assert_raises(Item::Unusable) { aid.use }
 
-    @potion.use
-
-    assert_raises(Item::Unusable) { stale.use }
-    assert_equal 0, stale.reload.uses_left
-    assert_equal 17, @character.reload.hp
-  end
-
-  test "a blank description is stored as none" do
-    item = @character.items.create! name: "Salve", kind: "passive", description: ""
-
-    assert_nil item.description
+    game = write_plot(game_sessions(:ilker_solo))
+    game.scenes.create! position: 1, active_player: players(:ilker_solo_host), state: :rolling
+    assert_equal 0, aid.use
+    assert_not aid.usable?
   end
 
   test "spent items drop out of the carried inventory but stay on record" do
@@ -59,12 +52,11 @@ class ItemTest < ActiveSupport::TestCase
 
     assert_not_includes @character.items.carried, @potion
     assert_includes @character.items, @potion
-    assert_includes @character.items.carried, items(:longsword)
+    assert_includes Item.used_since(1.minute.ago), @potion
   end
 
-  test "summary speaks the narrator's language" do
-    assert_equal "Healing potion (instant: +7 health, 1 use)", @potion.summary
-    assert_equal "Longsword", items(:longsword).summary
-    assert_equal "Inn ledger (quest item)", items(:inn_ledger).summary
+  test "the summary tells what the item gives" do
+    assert_equal "Healing potion (+7 ❤)", @potion.summary
+    assert_equal "Inn ledger (+2)", items(:inn_ledger).summary
   end
 end

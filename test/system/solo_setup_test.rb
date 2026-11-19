@@ -88,6 +88,7 @@ class SoloSetupTest < ApplicationSystemTestCase
 
     game_session = users(:sevval).game_sessions.sole
     assert_equal "tr", game_session.locale
-    assert_equal [ "Meşe asa", "Büyü kitabı" ], game_session.players.sole.character.items.order(:id).pluck(:name)
+    assert_equal "mage", game_session.players.sole.character.klass
+    assert_match "büyücü", game_session.players.sole.character.identity
   end
 end

@@ -6,7 +6,7 @@ class ChoicesPanelTest < ApplicationSystemTestCase
     @game_session.update! started_at: Time.current
     @scene = @game_session.scenes.create! position: 1, active_player: players(:ilker_solo_host), state: :choosing,
       title: "The Old Inn", location: "Whitebend", narration: "Rain hammers the inn's shutters."
-    @scene.choices.create! label: "Force the cellar door", stat: "strength", modifier: 3, target: 12
+    @scene.choices.create! label: "Force the cellar door", stat: "strength", target: 10
 
     sign_in_as users(:ilker)
   end

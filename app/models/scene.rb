@@ -1,7 +1,7 @@
 class Scene < ApplicationRecord
   class OutOfTurn < StandardError; end
 
-  include Consequential, Stallable
+  include Cued, Narrated, Offering
 
   belongs_to :game_session, touch: true
   belongs_to :active_player, class_name: "Player"
@@ -16,22 +16,7 @@ class Scene < ApplicationRecord
 
   after_save_commit -> { broadcast_refresh_to game_session }
 
-  def write(narration:, effects:)
-    transaction do
-      game_session.update! title: effects["adventure"] if first? && effects["adventure"].present?
-      update! narration: narration, effects: recorded(effects.to_h), title: effects["title"].presence, location: effects["location"].presence,
-        state: :choosing, stalled_at: nil
-      apply_effects
-      Array(effects["choices"]).each { |choice| offer choice }
-    end
-  end
-
-  def stream(prose)
-    return if narration == prose
-
-    self.narration = prose
-    broadcast_narration
-  end
+  delegate :length, to: :game_session
 
   def heading
     title.presence || game_session.title
@@ -50,45 +35,44 @@ class Scene < ApplicationRecord
     party.rotate(party.index(active_player) + 1).excluding(active_player)
   end
 
-  def first?
-    position == 1
-  end
+  def first? = position == 1
+  def last? = position >= length.scenes
+  def showdown? = last?
+  def bond_scene? = position == length.bond
+  def reversal? = length.reversals.include?(position)
+  def breather? = length.breathers.include?(position)
+  def low_point? = position == length.low_point
+  def clock_scene? = length.clock.include?(position)
+  def accusing? = showdown? && game_session.genre.mystery?
 
-  def last?
-    position >= game_session.scene_budget
-  end
-
-  def clue_overdue?
-    !first? && !last? && game_session.clues_left >= game_session.scene_budget - position
-  end
-
-  def clue_in_reach
-    clue = game_session.clues_unfound.drop(clue_overdue? ? 1 : 0).first unless last?
-    clue if clue && position >= game_session.first_scene_for_clue(clue)
-  end
-
-  def conclude(outcome)
-    update! finale: true
-    game_session.update! outcome: outcome
-    game_session.finish
-  end
-
-  def part_of_the_story
-    middle = (game_session.scene_budget + 1) / 2.0
-
-    if last?
-      "the story's last scene"
-    elsif position < middle.floor
-      "the story's first half"
-    elsif position > middle.ceil
-      "the story's second half"
-    else
-      "the middle of the story"
+  def kind
+    case
+    when first? then "hook"
+    when showdown? then "showdown"
+    when low_point? then "low_point"
+    when bond_scene? then "bond"
+    when reversal? then "reversal"
+    when breather? then "breather"
+    when clock_scene? then "clock"
+    else "complication"
     end
   end
 
-  def closing
-    roll&.resolution || narration
+  def pressure
+    index = length.pressure_scenes.index(position)
+    game_session.pressures.to_a[index] if index
+  end
+
+  def edge_in_reach
+    game_session.edge_in_reach(position)
+  end
+
+  def winnable
+    showdown? ? [] : game_session.winnable(position)
+  end
+
+  def concluding?
+    game_session.concluded?
   end
 
   def opening?
@@ -96,56 +80,40 @@ class Scene < ApplicationRecord
   end
 
   def narrator_writing?
-    narrating? && !stalled?
+    (narrating? || (concluding? && !game_session.finished?)) && !stalled?
   end
 
-  def narrate
-    Narrator.for(game_session).narrate_scene(self)
+  def stalled?
+    stalled_at.present?
   end
 
-  def narrate_later
-    Scene::NarrateJob.perform_later self
+  def stall_narration
+    update! stalled_at: Time.current
+  end
+
+  def resume_narration
+    update! stalled_at: nil
+    narrate_later
   end
 
   def roll_dice(by:)
     transaction do
       raise OutOfTurn unless rolling?
 
-      played!
       chosen_choice.roll_dice(by: by)
     end
   end
 
-  def counter
-    I18n.t("scene.counter", position: position, total: game_session.scene_budget)
+  def accuse_wrongly
+    played!
+    game_session.conclude "defeat", self
   end
 
-  private
-    def broadcast_narration
-      broadcast_update_to game_session, target: [ self, :narration ], partial: "scenes/narration"
-    end
+  def counter
+    I18n.t("scene.counter", position: position, total: length.scenes)
+  end
 
-    def offer(choice)
-      choices.create! label: choice["label"], stat: choice["stat"], modifier: character.bonus_for(choice["stat"]), target: Choice.target_for(choice["difficulty"]), clue: choice["clue"] == true
-    end
-
-    def recorded(effects)
-      bounded(effects).merge({ "clue" => clue_shown }.compact)
-    end
-
-    def clue_shown
-      game_session.next_clue if clue_overdue?
-    end
-
-    def character
-      active_player.character
-    end
-
-    def health_floor
-      0
-    end
-
-    def boon?
-      false
-    end
+  def closing
+    epilogue.presence || narration
+  end
 end

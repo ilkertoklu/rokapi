@@ -1,8 +1,8 @@
 class GameSessions::AcknowledgementsController < ApplicationController
-  include ActiveTurn
+  include GameSessionScoped
 
   def create
-    @scene.roll&.acknowledge
+    @player.rolls.order(:id).last&.acknowledge
 
     respond_to do |format|
       format.html { redirect_to_game_session }

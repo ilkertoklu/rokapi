@@ -18,7 +18,13 @@
             aria: { keyshortcuts: number }, data: { controller: "hotkey", action: "keydown.#{number}@document->hotkey#click" } do %>
         <kbd class="key" aria-hidden="true"><%= number %></kbd>
         <span class="choice__label"><%= choice.label %></span>
-        <span class="stat-chip"><%= choice.stat_label %> <%= signed_number(choice.modifier) %></span>
+        <% unless choice.showdown? %>
+          <span class="stat-chip"><%= choice.stat_label %> <%= signed_number(choice.modifier) %> · <%= choice.difficulty_label %></span>
+          <span class="choice__stakes">
+            <% if (reward = reward_label(choice)) %><span class="stakes-chip stakes-chip--reward"><%= reward %></span><% end %>
+            <span class="stakes-chip stakes-chip--risk"><%= risk_label(choice) %></span>
+          </span>
+        <% end %>
       <% end %>
     <% end %>
 
