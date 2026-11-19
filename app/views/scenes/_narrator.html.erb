@@ -4,5 +4,9 @@
   <%= t(".name") %>
 </p>
 <%= tag.div id: dom_id(scene, :narration), class: [ "narration__body", "narration__body--writing": scene.narrator_writing? ] do %>
-  <%= render "scenes/narration", scene: scene %>
+  <% if scene.narrator_writing? && !scene.told? %>
+    <%= render "scenes/progress", step: scene.concluding? ? :ending : scene.game_session.plot? ? :setting : :designing %>
+  <% else %>
+    <%= render "scenes/narration", scene: scene %>
+  <% end %>
 <% end %>

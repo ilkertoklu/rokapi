@@ -5,9 +5,9 @@
           hint: t(".stalled") %>
   <% else %>
     <%= render "game_sessions/writing", text: text %>
-    <div class="overdue">
+    <%= tag.div class: [ "overdue", "overdue--plotting": !scene.game_session.plot? ] do %>
       <%= render "game_sessions/stalled", game_session: scene.game_session,
             hint: t(".overdue") %>
-    </div>
+    <% end %>
   <% end %>
 </div>

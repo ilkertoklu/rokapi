@@ -3,6 +3,9 @@ module GameSession::Plotted
 
   class Unsolvable < StandardError; end
 
+  PLOT_STEPS = { "places" => :places, "opening" => :opening, "cast" => :cast, "tie" => :ties, "clock" => :clock,
+    "reversals" => :reversals, "pressures" => :pressures, "edges" => :showdown }.freeze
+
   included do
     store_accessor :plot, :title, prefix: :plot
     store_accessor :plot, :places, :opening, :stakes, :cast, :tie, :heart, :clock, :reversals, :pressures, :edges, :showdown, :price,
@@ -17,7 +20,10 @@ module GameSession::Plotted
     return if plot?
 
     RubyLLM.with_usage_owner(self) do
-      self.plot = Plotter.new(game_session: self).ask("Write the plot.").parsed
+      draft = +""
+      report :designing
+      self.plot = Plotter.new(game_session: self).ask("Write the plot.") { |chunk| report_draft draft << chunk.content.to_s }.parsed
+      report :reviewing
       validate! :plot
       raise Unsolvable if genre.mystery? && !solvable?
 
@@ -45,6 +51,18 @@ module GameSession::Plotted
 
   private
     def plot_later = GameSession::PlotJob.perform_later(self)
+
+    def report_draft(draft)
+      written = PLOT_STEPS.filter_map { |key, step| [ draft.rindex(%("#{key}":)), step ] if draft.include?(%("#{key}":)) }
+      report written.max_by(&:first).last if written.any?
+    end
+
+    def report(step)
+      return if step == @reported
+
+      @reported = step
+      Scene.uncached { current_scene }&.report step
+    end
 
     def earlier_plots
       creator ? creator.created_game_sessions.excluding(self).where.not(plot: nil).latest.to_a : []

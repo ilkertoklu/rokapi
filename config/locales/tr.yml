@@ -751,6 +751,19 @@ tr:
       found_by: "%{item} · %{name} buldu"
     narrator:
       name: Anlatıcı
+    progress:
+      designing: Hikâye tasarlanıyor
+      places: Mekânlar çiziliyor
+      opening: Derdin nasıl başladığı yazılıyor
+      cast: Karakterler oluşturuluyor
+      ties: Sırlar ve bağlar örülüyor
+      clock: Tehlikenin nasıl büyüyeceği belirleniyor
+      reversals: Hikâyenin dönüm noktası yazılıyor
+      pressures: Herkesin ne yapacağı yazılıyor
+      showdown: Son hesaplaşma hazırlanıyor
+      reviewing: Hikâye gözden geçiriliyor
+      setting: Sahne kuruluyor
+      ending: Hikâyenin sonu yazılıyor
     party:
       others: Sıradakiler
       turn_of: "%{name} sırası"

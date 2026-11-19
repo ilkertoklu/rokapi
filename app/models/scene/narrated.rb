@@ -26,6 +26,12 @@ module Scene::Narrated
   def awaiting_choices? = !concluding? && choices.none?
   def cue = RubyLLM.render_prompt("narrator/#{concluding? ? "epilogue" : "scene"}", scene: self).squeeze("\n").strip
 
+  def report(step)
+    I18n.with_locale(game_session.locale) do
+      broadcast_update_to game_session, target: [ self, :narration ], partial: "scenes/progress", locals: { step: }
+    end
+  end
+
   def stream(prose)
     return if prose.blank?
 
@@ -52,6 +58,7 @@ module Scene::Narrated
 
         offering = awaiting_choices?
         prose = +""
+        report :setting if offering
         chat.with_tool_options choice: offering ? :offer_choices : :none
         chat.step { |chunk| stream prose << chunk.content if chunk.content && !offering }
       end

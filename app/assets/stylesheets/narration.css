@@ -44,6 +44,20 @@
     animation: dots-blink 1.1s step-end infinite;
   }
 
+  .narration__progress {
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    font-style: italic;
+    color: var(--color-ink-soft);
+    animation: progress-in .5s ease-out;
+  }
+
+  @keyframes progress-in {
+    from {
+      opacity: 0;
+    }
+  }
+
   .writing {
     display: flex;
     align-items: center;

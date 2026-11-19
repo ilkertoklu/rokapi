@@ -732,6 +732,19 @@ en:
       found_by: "%{item} · found by %{name}"
     narrator:
       name: Narrator
+    progress:
+      designing: Thinking the story through
+      places: Drawing the places
+      opening: Writing how the trouble began
+      cast: Bringing the people to life
+      ties: Weaving the secrets and ties
+      clock: Setting how the danger grows
+      reversals: Writing the story's turning point
+      pressures: Writing what each person will do
+      showdown: Preparing the final reckoning
+      reviewing: Reading the story over
+      setting: Setting the scene
+      ending: Writing the ending
     party:
       others: Next up
       turn_of: "%{name} turn"

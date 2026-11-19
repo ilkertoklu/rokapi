@@ -82,6 +82,10 @@
     animation: overdue-reveal 0s 45s forwards;
   }
 
+  .overdue--plotting {
+    animation-delay: 150s;
+  }
+
   @media (min-width: 48rem) {
     .stage {
       --location-size: 5.25rem;

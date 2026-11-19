@@ -1,7 +1,8 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 class GameSession::PlottedTest < ActiveSupport::TestCase
-  include ActiveJob::TestHelper
+  include ActiveJob::TestHelper, Turbo::Broadcastable::TestHelper
 
   test "a new game plots its story in the background" do
     game = nil
@@ -23,6 +24,16 @@ class GameSession::PlottedTest < ActiveSupport::TestCase
     assert_equal 1, game.usages.count
 
     assert_empty stub_llm { game.plot_story }
+  end
+
+  test "while the plot is written, the opening scene shows what the narrator is doing" do
+    game = unplotted_game
+    ready_hero game.host
+
+    broadcasts = capture_turbo_stream_broadcasts(game) { stub_llm(plot_for(game).to_json) { game.plot_story } }
+    steps = broadcasts.select { it["target"] == "narration_scene_#{game.current_scene.id}" }.map { it.at_css(".narration__progress").text }
+
+    assert_equal [ "Thinking the story through", "Preparing the final reckoning", "Reading the story over" ], steps
   end
 
   test "a plot that does not hold together is refused and not kept" do
