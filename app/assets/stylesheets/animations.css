@@ -16,6 +16,12 @@
     }
   }
 
+  @keyframes spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
   @keyframes dots-blink {
     0%, 100% {
       opacity: .25;

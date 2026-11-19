@@ -33,7 +33,7 @@
     }
   }
 
-  .narration__body--writing p:last-child::after {
+  .narration__body--writing p:last-child:not(.narration__progress)::after {
     content: "";
     display: inline-block;
     inline-size: 2px;
@@ -45,11 +45,24 @@
   }
 
   .narration__progress {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
     font-family: var(--font-ui);
     font-size: var(--text-sm);
     font-style: italic;
     color: var(--color-ink-soft);
     animation: progress-in .5s ease-out;
+  }
+
+  .spinner {
+    flex: none;
+    inline-size: .9rem;
+    block-size: .9rem;
+    border: 2px solid color-mix(in oklch, var(--color-accent) 25%, transparent);
+    border-block-start-color: var(--color-accent);
+    border-radius: 50%;
+    animation: spin .9s linear infinite;
   }
 
   @keyframes progress-in {
