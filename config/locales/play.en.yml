@@ -6,15 +6,17 @@ en:
     difficulties:
       showdown: Showdown
     risks:
-      health: "Risk: health"
-      bane: "Risk: %{name}"
-      lose_item: "Risk: lose %{name}"
-      standing: "Risk: %{name} turns against you"
+      bane: you may be off your game for a while
+      lose_item: "you may lose %{name}"
+      standing: "%{name} may turn against you"
     rewards:
-      aid: "Win: %{name}"
-      heal: "Win: %{name}"
-      edge: "Win: an edge"
-      standing: "Win: %{name} at your side"
+      aid: you may find something useful
+      heal: you may find something to tend your wounds
+      edge: you may win an edge
+      standing: "%{name} may come to your side"
+    stakes:
+      success: "If it works, %{outcome}"
+      failure: "If it goes wrong, %{outcome}"
   scene:
     shaken: Shaken
   rolls:

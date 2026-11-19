@@ -9,11 +9,12 @@ module ScenesHelper
     end
   end
 
-  def risk_label(choice)
-    t(choice.risk_kind, scope: "choice.risks", name: choice.risk_name) if choice.risk_kind
-  end
+  def stakes_lines(choice)
+    outcomes = {
+      success: (t(choice.reward_kind, scope: "choice.rewards", name: choice.reward_name) if choice.reward_kind.present? && choice.reward_kind != "none"),
+      failure: (t(choice.risk_kind, scope: "choice.risks", name: choice.risk_name) if choice.risk_kind.present? && choice.risk_kind != "health")
+    }.compact
 
-  def reward_label(choice)
-    t(choice.reward_kind, scope: "choice.rewards", name: choice.reward_name) if choice.reward_kind && choice.reward_kind != "none"
+    outcomes.map { |side, outcome| t(side, scope: "choice.stakes", outcome:) }
   end
 end

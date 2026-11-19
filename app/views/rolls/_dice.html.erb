@@ -37,10 +37,10 @@
           <dd class="dice__bonus"><%= tag.span signed_number(value), class: [ "dice__modifier", "dice__modifier--negative": value.negative? ] %></dd>
         </div>
       <% end %>
-    <% else %>
+    <% elsif (stakes = stakes_lines(choice)).any? %>
       <div>
         <dt><%= t(".stakes") %></dt>
-        <dd class="dice__bonus"><%= [ reward_label(choice), risk_label(choice) ].compact.join(" · ") %></dd>
+        <dd class="dice__bonus"><%= stakes.to_sentence %></dd>
       </div>
     <% end %>
     <% if character.items.aid.used_since(choice.chosen_at).exists? %>

@@ -6,15 +6,17 @@ tr:
     difficulties:
       showdown: Final
     risks:
-      health: "Risk: can"
-      bane: "Risk: %{name}"
-      lose_item: "Risk: %{name} gider"
-      standing: "Risk: %{name} karşına geçer"
+      bane: bir süre zor durumda kalabilirsin
+      lose_item: "%{name} elinden gidebilir"
+      standing: "%{name} karşına geçebilir"
     rewards:
-      aid: "Kazanç: %{name}"
-      heal: "Kazanç: %{name}"
-      edge: "Kazanç: bir koz"
-      standing: "Kazanç: %{name} yanına geçer"
+      aid: işine yarayacak bir şey bulabilirsin
+      heal: yaralarını saracak bir şey bulabilirsin
+      edge: bir koz kazanabilirsin
+      standing: "%{name} yanına geçebilir"
+    stakes:
+      success: "Başarırsan %{outcome}"
+      failure: "Ters giderse %{outcome}"
   scene:
     shaken: Sarsılmış
   rolls:

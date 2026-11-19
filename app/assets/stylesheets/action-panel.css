@@ -77,11 +77,32 @@
       border-color: var(--color-accent);
     }
 
-    .choice__label {
+    .choice__body {
+      display: flex;
       flex: 1;
+      flex-direction: column;
+      gap: .5rem;
+      min-inline-size: 0;
+    }
+
+    .choice__label {
       font-family: var(--font-display);
       font-size: var(--text-base);
       line-height: 1.35;
+    }
+
+    .choice__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .35rem .6rem;
+    }
+
+    .choice__stakes {
+      flex-basis: 100%;
+      color: var(--color-ink-soft);
+      font-size: var(--text-2xs);
+      line-height: 1.4;
     }
   }
 
