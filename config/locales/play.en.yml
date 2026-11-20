@@ -21,7 +21,7 @@ en:
     shaken: Shaken
   rolls:
     dice:
-      stakes: At stake
+      stakes: Possible outcomes
       use_item: Use an item
     effects:
       harm: "−%{amount} health"

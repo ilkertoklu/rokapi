@@ -21,7 +21,7 @@ tr:
     shaken: Sarsılmış
   rolls:
     dice:
-      stakes: Ortadaki
+      stakes: Olası sonuçlar
       use_item: Eşya kullan
     effects:
       harm: "−%{amount} can"

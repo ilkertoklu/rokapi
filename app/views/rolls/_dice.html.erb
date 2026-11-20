@@ -39,7 +39,7 @@
       <% end %>
     <% elsif (stakes = stakes_lines(choice)).any? %>
       <div class="dice__stakes">
-        <dt><%= t(".stakes") %></dt>
+        <dt class="visually-hidden"><%= t(".stakes") %></dt>
         <dd class="dice__bonus">
           <% stakes.each do |line| %><span><%= line %></span><% end %>
         </dd>
