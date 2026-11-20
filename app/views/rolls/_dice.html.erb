@@ -38,9 +38,11 @@
         </div>
       <% end %>
     <% elsif (stakes = stakes_lines(choice)).any? %>
-      <div>
+      <div class="dice__stakes">
         <dt><%= t(".stakes") %></dt>
-        <dd class="dice__bonus"><%= stakes.to_sentence %></dd>
+        <dd class="dice__bonus">
+          <% stakes.each do |line| %><span><%= line %></span><% end %>
+        </dd>
       </div>
     <% end %>
     <% if character.items.aid.used_since(choice.chosen_at).exists? %>
