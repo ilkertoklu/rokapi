@@ -31,4 +31,11 @@
       opacity: 1;
     }
   }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
 }

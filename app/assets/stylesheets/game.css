@@ -29,6 +29,8 @@
 
   .stage {
     --roll: 2.4s;
+    --stagger: 70ms;
+
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -44,6 +46,7 @@
 
     .stage {
       --roll: 0s;
+      --stagger: 0s;
     }
   }
 
