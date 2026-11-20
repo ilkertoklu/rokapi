@@ -207,7 +207,7 @@
         inline-size: 1rem;
         block-size: 1rem;
         opacity: 0;
-        transition: opacity var(--panel-slide);
+        transition: opacity var(--panel-slide) var(--ease);
       }
 
       @media (any-hover: hover) {

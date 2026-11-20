@@ -45,7 +45,8 @@
     scroll-snap-align: start;
     opacity: .45;
     cursor: pointer;
-    transition: opacity .3s, background-color .3s, border-color .3s;
+    transition: .3s var(--ease);
+    transition-property: opacity, background-color, border-color;
 
     &:has(:checked) {
       opacity: 1;
@@ -98,7 +99,8 @@
     block-size: 6px;
     border-radius: 50%;
     background: var(--color-dot-past);
-    transition: background-color .3s, box-shadow .3s;
+    transition: .3s var(--ease);
+    transition-property: background-color, box-shadow;
   }
 
   .hand__dot--current {
