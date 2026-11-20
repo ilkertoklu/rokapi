@@ -9,10 +9,6 @@
     border-radius: var(--radius-panel);
     color: inherit;
     text-decoration: none;
-
-    &:active {
-      border-color: var(--color-accent);
-    }
   }
 
   @media (any-hover: hover) {

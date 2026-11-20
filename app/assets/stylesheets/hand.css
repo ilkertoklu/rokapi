@@ -7,10 +7,6 @@
     margin-inline-end: -13px;
     padding: 13px;
     color: var(--color-accent-dim);
-
-    &:active {
-      color: var(--color-accent-bright);
-    }
   }
 
   .hand {

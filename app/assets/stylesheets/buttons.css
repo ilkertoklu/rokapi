@@ -1,4 +1,12 @@
 @layer components {
+  :where(.btn, .stepper, .resend, .choice, .character-button, .chip, .segment, .redraw, .resume, .menu-row, a.place, .room-code__copy, .page-head__back, .record__figure--shelf) {
+    transition: scale .25s var(--ease-spring);
+
+    &:active:not(:disabled) {
+      scale: .97;
+    }
+  }
+
   .btn {
     --btn-background: transparent;
     --btn-border-color: transparent;

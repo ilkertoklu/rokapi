@@ -46,10 +46,6 @@
       color: var(--color-accent-bright);
     }
 
-    &:active {
-      background: var(--color-surface);
-    }
-
     &:has(.record__link:focus-visible) {
       outline: var(--focus-ring-size) solid var(--focus-ring-color);
       outline-offset: calc(-1 * var(--focus-ring-size));

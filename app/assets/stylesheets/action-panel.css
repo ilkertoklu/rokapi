@@ -73,10 +73,6 @@
     text-align: start;
     cursor: pointer;
 
-    &:active {
-      border-color: var(--color-accent);
-    }
-
     .choice__body {
       display: flex;
       flex: 1;
