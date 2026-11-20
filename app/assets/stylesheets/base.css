@@ -27,6 +27,15 @@
     margin: 0;
   }
 
+  h1,
+  .display {
+    letter-spacing: -.02em;
+
+    @supports (text-box: trim-both cap alphabetic) {
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
   form {
     display: flex;
     flex-direction: column;

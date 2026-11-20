@@ -1,6 +1,6 @@
 <dialog class="connection" aria-labelledby="connection_title" data-connection-target="dialog" data-action="cancel->connection#stayOpen">
   <span class="medallion medallion--negative connection__spinner"><%= render "glyph", name: "wifi_off" %></span>
-  <h2 id="connection_title"><%= t(".title") %></h2>
+  <h2 id="connection_title" class="display"><%= t(".title") %></h2>
   <p class="connection__status">
     <%= t(".reconnecting") %>
     <span class="writing__dots" aria-hidden="true"><span></span><span></span><span></span></span>

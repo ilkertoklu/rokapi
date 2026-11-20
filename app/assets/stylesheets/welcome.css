@@ -4,7 +4,6 @@
     font-size: var(--text-6xl);
     font-weight: 600;
     line-height: 1.15;
-    letter-spacing: normal;
     margin: 0;
 
     & + p {

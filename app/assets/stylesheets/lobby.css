@@ -82,7 +82,7 @@
 
     p {
       display: -webkit-box;
-      margin: .375rem 0 .625rem;
+      margin: .5rem 0 .625rem;
       overflow: hidden;
       color: var(--color-ink-faint);
       font-family: var(--font-display);

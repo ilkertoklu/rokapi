@@ -33,6 +33,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    text-box: normal;
   }
 
   @media (min-width: 64rem), (min-width: 48rem) and (min-height: 36rem) {

@@ -25,6 +25,7 @@
     font-weight: 600;
     line-height: 1.1;
     margin: 0;
+    text-box: normal;
   }
 
   .location p {

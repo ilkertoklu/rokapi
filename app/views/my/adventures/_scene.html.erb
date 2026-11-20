@@ -3,7 +3,7 @@
 <section class="adventure__scene">
   <header>
     <p class="adventure__place"><%= [ scene.counter, scene.location ].compact_blank.join(" · ") %></p>
-    <h2><%= scene.heading %></h2>
+    <h2 class="display"><%= scene.heading %></h2>
   </header>
 
   <% if scene.narration.present? %>
