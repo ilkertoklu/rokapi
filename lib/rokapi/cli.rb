@@ -4,7 +4,7 @@ require_relative "client"
 module Rokapi
   class CLI < Thor
     POLL_INTERVAL = 1
-    ROLL_TERMS = { "status_modifier" => "status", "item_modifier" => "aid", "edge_modifier" => "edges",
+    ROLL_TERMS = { "setback_modifier" => "setbacks", "item_modifier" => "aid", "edge_modifier" => "edges",
                    "standing_modifier" => "standing", "vigor" => "vigor" }.freeze
 
     class_option :as, default: ENV.fetch("ROKAPI_AS", "agent@rokapi.test"), desc: "Email to play as; each email keeps its own login and game"
@@ -488,9 +488,9 @@ module Rokapi
       def say_status(game)
         character = game["character"]
         items = character["items"].map { |item| item["usable"] ? "#{item["summary"]} [use #{item["id"]}]" : item["summary"] }
-        statuses = character["statuses"].map { |status| status["summary"] }
+        setbacks = character["setbacks"].map { |setback| setback["summary"] }
 
-        say "\nHP #{character["hp"]}/#{character["max_hp"]} | ITEMS: #{items.join("; ").then { it.empty? ? "none" : it }} | STATUSES: #{statuses.join("; ").then { it.empty? ? "none" : it }}"
+        say "\nHP #{character["hp"]}/#{character["max_hp"]} | ITEMS: #{items.join("; ").then { it.empty? ? "none" : it }} | SETBACKS: #{setbacks.join("; ").then { it.empty? ? "none" : it }}"
       end
 
       def say_party(game, scene)
@@ -515,7 +515,7 @@ module Rokapi
           when "harm" then "HP -#{effect["amount"]}"
           when "lose_item" then "Lost: #{effect["name"]}"
           when "gain_item" then "Added to inventory: #{effect["name"]} (#{effect["item"]} +#{effect["amount"]})"
-          when "bane" then "Status: #{effect["name"]} (#{format("%+d", effect["amount"])})"
+          when "setback" then "Setback: #{effect["name"]} (#{format("%+d", effect["amount"])})"
           when "edge" then effect["near"] ? "An edge almost won" : "An edge won"
           when "standing" then "#{effect["name"]} now stands #{effect["side"] == "neutral" ? "apart" : "#{effect["side"]} you"}"
           when "clock" then "The trouble moves on (step #{effect["step"]})"

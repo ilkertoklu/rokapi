@@ -36,8 +36,8 @@ class Roll::RulesTest < ActiveSupport::TestCase
   end
 
   test "a failure pays the move's risk" do
-    assert_equal [ { "kind" => "bane", "name" => "Shaken", "amount" => -1 } ], effects(move(risk_kind: "bane", risk_name: "Shaken"), d20: 7)
-    assert_equal -2, effects(move(risk_kind: "bane", risk_name: "Shaken"), d20: 3).first["amount"]
+    assert_equal [ { "kind" => "setback", "name" => "Shaken", "amount" => -1 } ], effects(move(risk_kind: "setback", risk_name: "Shaken"), d20: 7)
+    assert_equal -2, effects(move(risk_kind: "setback", risk_name: "Shaken"), d20: 3).first["amount"]
     assert_equal [ { "kind" => "lose_item", "name" => "Rope" } ], effects(move(risk_kind: "lose_item", risk_name: "Rope"), d20: 7)
     assert_equal [ { "kind" => "harm", "amount" => 5 } ], effects(move(risk_kind: "lose_item", risk_name: "Lantern"), d20: 7), "an item not carried costs health instead"
     assert_equal [ { "kind" => "standing", "name" => "Oren", "side" => "against" } ], effects(move(risk_kind: "standing", risk_name: "Oren"), d20: 7)
@@ -65,7 +65,7 @@ class Roll::RulesTest < ActiveSupport::TestCase
     end
 
     def effects(move, d20:, clock_step: 0, planned_clock: 1, before_low_point: true, breather: false)
-      sheet = Character::Sheet.new(hp: 30, max_hp: 30, items: [ { name: "Rope", kind: "aid", amount: 2 } ], statuses: [])
+      sheet = Character::Sheet.new(hp: 30, max_hp: 30, items: [ { name: "Rope", kind: "aid", amount: 2 } ], setbacks: [])
       state = Roll::Rules::State.new(tone: GameSession::Tone.fetch("balanced"), length: GameSession::Length.fetch("short"),
         clock_step:, planned_clock:, before_low_point:, breather:)
       Roll::Rules.effects(move:, sheet:, d20:, total: d20, state:)

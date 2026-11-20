@@ -92,6 +92,6 @@ class Scene::NarratedTest < ActiveSupport::TestCase
   private
     def moves
       [ { label: "Lift the sluice gate", stat: "strength", difficulty: "hard", risk: { kind: "health" }, reward: { kind: "none" } },
-        { label: "Ask Bera about the wheel", stat: "charisma", risk: { kind: "bane", name: "Shaken" }, reward: { kind: "none" } } ]
+        { label: "Ask Bera about the wheel", stat: "charisma", risk: { kind: "setback", name: "Shaken" }, reward: { kind: "none" } } ]
     end
 end

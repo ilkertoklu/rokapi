@@ -8,7 +8,7 @@ class OutcomeTest < ApplicationSystemTestCase
       title: "The Old Inn", location: "Whitebend", narration: "Rain hammers the inn's shutters."
     choice = scene.choices.create! label: "Force the cellar door and wake the whole inn with the crack of it", stat: "strength", target: 10, chosen_at: Time.current
     Roll.insert!({ choice_id: choice.id, player_id: players(:ilker_solo_host).id, value: 2, effects: [
-      { "kind" => "harm", "amount" => 8 }, { "kind" => "lose_item", "name" => "Inn ledger" }, { "kind" => "bane", "name" => "Shaken", "amount" => -2 },
+      { "kind" => "harm", "amount" => 8 }, { "kind" => "lose_item", "name" => "Inn ledger" }, { "kind" => "setback", "name" => "Shaken", "amount" => -2 },
       { "kind" => "standing", "name" => "Oren", "side" => "against" }, { "kind" => "clock", "step" => 2 } ] })
   end
 

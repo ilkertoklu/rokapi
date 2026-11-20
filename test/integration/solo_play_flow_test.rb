@@ -194,7 +194,7 @@ class SoloPlayFlowTest < ActionDispatch::IntegrationTest
   private
     def moves(edge: false)
       [ { label: "Lift the sluice gate", stat: "strength", difficulty: "hard", reward: { kind: edge ? "edge" : "none" } },
-        { label: "Ask Bera about the wheel", stat: "charisma", risk: { kind: "bane", name: "Shaken" } } ]
+        { label: "Ask Bera about the wheel", stat: "charisma", risk: { kind: "setback", name: "Shaken" } } ]
     end
 
     def start_playing(card: "fishing_village missing_child weather_reader")

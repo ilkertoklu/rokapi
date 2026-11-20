@@ -1,14 +1,10 @@
-class StatusEffect < ApplicationRecord
+class Setback < ApplicationRecord
   LIMIT = 2
 
   belongs_to :character
 
-  def positive?
-    modifier.positive?
-  end
-
   def duration_label
-    I18n.t("status_effect.turns", count: turns_left)
+    I18n.t("setback.turns", count: turns_left)
   end
 
   def summary

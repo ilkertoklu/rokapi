@@ -160,7 +160,7 @@ module Scene::Cued
       when "harm" then "#{hero} loses #{effect["amount"]} health"
       when "lose_item" then "#{hero} loses #{effect["name"]}"
       when "gain_item" then "#{hero} gains #{effect["name"]}"
-      when "bane" then "#{hero} is #{effect["name"]} (#{effect["amount"]}, two rolls)"
+      when "setback" then "#{hero} suffers a setback, #{effect["name"]} (#{effect["amount"]}, two rolls)"
       end
     end
 

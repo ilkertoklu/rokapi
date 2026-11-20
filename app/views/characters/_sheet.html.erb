@@ -23,16 +23,15 @@
       </div>
     </div>
 
-    <% if character.status_effects.any? %>
-      <p class="vitals__label"><%= t(".status_effects") %></p>
-      <ul class="statuses">
-        <% character.status_effects.each do |status| %>
+    <% if character.setbacks.any? %>
+      <p class="vitals__label"><%= t(".setbacks") %></p>
+      <ul class="setbacks">
+        <% character.setbacks.each do |setback| %>
           <li>
-            <%= tag.span class: [ "statuses__dot", status.positive? ? "statuses__dot--positive" : "statuses__dot--negative" ] %>
-            <span class="statuses__name"><%= status.name %></span>
-            <span class="statuses__duration"><%= status.duration_label %></span>
-            <%= tag.span t(".roll_modifier", modifier: signed_number(status.modifier)),
-                  class: [ "statuses__chip", status.positive? ? "statuses__chip--positive" : "statuses__chip--negative" ] %>
+            <span class="setbacks__dot"></span>
+            <span class="setbacks__name"><%= setback.name %></span>
+            <span class="setbacks__duration"><%= setback.duration_label %></span>
+            <span class="setbacks__chip"><%= t(".roll_modifier", modifier: signed_number(setback.modifier)) %></span>
           </li>
         <% end %>
       </ul>

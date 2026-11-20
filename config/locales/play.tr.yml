@@ -6,7 +6,7 @@ tr:
     difficulties:
       showdown: Final
     risks:
-      bane: bir süre zor durumda kalabilirsin
+      setback: bir süre zor durumda kalabilirsin
       lose_item: "%{name} elinden gidebilir"
       standing: "%{name} karşına geçebilir"
     rewards:
@@ -18,7 +18,7 @@ tr:
       success: "Başarırsan %{outcome}"
       failure: "Ters giderse %{outcome}"
   scene:
-    shaken: Sarsılmış
+    shaken: Sarsıntı
   rolls:
     dice:
       stakes: Olası sonuçlar
@@ -27,14 +27,14 @@ tr:
       harm: "−%{amount} can"
       lose_item: "%{name} gitti"
       gain_item: "%{name} kazanıldı"
-      bane: "%{name} (%{modifier}, iki zar)"
+      setback: "Olumsuz etki: %{name} (%{modifier}, iki zar)"
       edge: Bir koz kazanıldı
       clock: Dert ilerliyor
       standing_with: "%{name} artık yanında"
       standing_against: "%{name} artık karşında"
       standing_neutral: "%{name} artık yanında değil"
     terms:
-      statuses: durumlar
+      setbacks: olumsuz etkiler
       aid: yardım
       edges: kozlar
       standings: yandaşlar

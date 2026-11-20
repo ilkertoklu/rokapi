@@ -3,15 +3,15 @@ module Roll::Rules
   SHOWDOWN_TARGET = 19
   AID = 2
   NEAR_MISS = 2
-  STATUS_ROLLS = 2
+  SETBACK_ROLLS = 2
   HEAVY = -5
 
   GRADES = {
     "critical" => { heal: 8 },
     "success" => { heal: 6 },
-    "failure" => { harm: 0.15, bane: -1 },
-    "heavy" => { harm: 0.25, bane: -2, clock: 1 },
-    "catastrophe" => { harm: 0.4, bane: -2, clock: 1 }
+    "failure" => { harm: 0.15, setback: -1 },
+    "heavy" => { harm: 0.25, setback: -2, clock: 1 },
+    "catastrophe" => { harm: 0.4, setback: -2, clock: 1 }
   }.freeze
 
   State = Data.define(:tone, :length, :clock_step, :planned_clock, :before_low_point, :breather)
@@ -61,7 +61,7 @@ module Roll::Rules
 
     def risked(move, grade, sheet, state)
       case move.risk_kind
-      when "bane" then [ { "kind" => "bane", "name" => move.risk_name, "amount" => GRADES.fetch(grade).fetch(:bane) } ]
+      when "setback" then [ { "kind" => "setback", "name" => move.risk_name, "amount" => GRADES.fetch(grade).fetch(:setback) } ]
       when "lose_item"
         sheet.carries?(move.risk_name) ? [ { "kind" => "lose_item", "name" => move.risk_name } ] : harmed(sheet, grade, state)
       when "standing" then [ { "kind" => "standing", "name" => move.risk_name, "side" => state.breather ? "neutral" : "against" } ]

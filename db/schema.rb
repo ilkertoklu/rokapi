@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_18_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_20_090000) do
   create_table "characters", force: :cascade do |t|
     t.string "background", null: false
     t.datetime "created_at", null: false
@@ -236,7 +236,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_18_160000) do
     t.datetime "created_at", null: false
     t.json "effects"
     t.integer "player_id", null: false
-    t.integer "status_modifier", default: 0, null: false
+    t.integer "setback_modifier", default: 0, null: false
     t.datetime "updated_at", null: false
     t.integer "value", null: false
     t.integer "modifier", default: 0, null: false
@@ -388,15 +388,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_18_160000) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
-  create_table "status_effects", force: :cascade do |t|
+  create_table "setbacks", force: :cascade do |t|
     t.integer "character_id", null: false
     t.datetime "created_at", null: false
     t.integer "modifier", null: false
     t.string "name", null: false
     t.integer "turns_left", null: false
     t.datetime "updated_at", null: false
-    t.index ["character_id", "name"], name: "index_status_effects_on_character_id_and_name", unique: true
-    t.check_constraint "modifier BETWEEN -2 AND 2", name: "status_effects_modifier_within_dice_range"
+    t.index ["character_id", "name"], name: "index_setbacks_on_character_id_and_name", unique: true
+    t.check_constraint "modifier BETWEEN -2 AND -1", name: "setbacks_modifier_within_dice_range"
   end
 
   create_table "users", force: :cascade do |t|
@@ -429,5 +429,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_18_160000) do
   add_foreign_key "scenes", "game_sessions"
   add_foreign_key "scenes", "players", column: "active_player_id"
   add_foreign_key "sessions", "users"
-  add_foreign_key "status_effects", "characters"
+  add_foreign_key "setbacks", "characters"
 end

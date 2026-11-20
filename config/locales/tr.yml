@@ -409,7 +409,7 @@ tr:
   scene:
     counter: "durak %{position}/%{total}"
 
-  status_effect:
+  setback:
     turns:
       one: "%{count} tur"
       other: "%{count} tur"
@@ -426,7 +426,7 @@ tr:
     sheet:
       close: Kapat
       health: Can
-      status_effects: Statü etkileri
+      setbacks: Olumsuz etkiler
       roll_modifier: "%{modifier} zar"
       inventory: Envanter
       instant: Anında · %{effect} Can
@@ -724,7 +724,7 @@ tr:
       difficulty_source: "· anlatıcı"
       target: Hedef %{target}
       bonus: Katkı
-      status: Statü
+      setback: Olumsuz etki
       roll: Zarı at
       stalled: Anlatıcı duraksadı. Zarın sonucu henüz yazılamadı.
       resolving: Anlatıcı sonucu yazıyor
@@ -734,8 +734,6 @@ tr:
       target: hedef %{target}
       health_change: "%{change} Can"
       added_to_inventory: Envantere eklendi
-      status: Statü
-      statuses: statü
       continue: Devam et
 
   scenes:

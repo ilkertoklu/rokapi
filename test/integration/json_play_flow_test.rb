@@ -46,7 +46,7 @@ class JsonPlayFlowTest < ActionDispatch::IntegrationTest
     scene = game["scenes"].sole
     assert_equal [ "The Mill", "Mill", "choosing", false ], scene.values_at("title", "location", "state", "showdown")
     assert_equal PROSE, scene["narration"]
-    assert_equal [ [ "strength", 13, "hard", "health", "none" ], [ "charisma", 10, "medium", "bane", "none" ] ],
+    assert_equal [ [ "strength", 13, "hard", "health", "none" ], [ "charisma", 10, "medium", "setback", "none" ] ],
       scene["choices"].map { it.values_at("stat", "target", "difficulty", "risk_kind", "reward_kind") }
 
     post game_session_choice_selection_path(game_session, scene["choices"].first["id"]), as: :json
@@ -155,7 +155,7 @@ class JsonPlayFlowTest < ActionDispatch::IntegrationTest
     end
 
     def moves
-      [ { label: "Lift the sluice gate", stat: "strength", difficulty: "hard" }, { label: "Ask Bera", stat: "charisma", risk: { kind: "bane", name: "Shaken" } } ]
+      [ { label: "Lift the sluice gate", stat: "strength", difficulty: "hard" }, { label: "Ask Bera", stat: "charisma", risk: { kind: "setback", name: "Shaken" } } ]
     end
 
     def step_of(game_session)

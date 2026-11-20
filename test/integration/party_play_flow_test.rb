@@ -101,7 +101,7 @@ class PartyPlayFlowTest < ActionDispatch::IntegrationTest
   private
     def moves(edge: false)
       [ { label: "Lift the sluice gate", stat: "strength", reward: { kind: edge ? "edge" : "none" } },
-        { label: "Ask Bera about the wheel", stat: "charisma", risk: { kind: "bane", name: "Shaken" } } ]
+        { label: "Ask Bera about the wheel", stat: "charisma", risk: { kind: "setback", name: "Shaken" } } ]
     end
 
     def start_with(*replies)

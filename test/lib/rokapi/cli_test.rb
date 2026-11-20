@@ -29,7 +29,7 @@ class Rokapi::CLITest < ActionDispatch::IntegrationTest
     @game_session = game_sessions(:ilker_solo)
     @scene = @game_session.scenes.create!(position: 1, active_player: players(:ilker_solo_host), state: :choosing, title: "The Old Inn", narration: "Rain hammers the roof.")
     @scene.choices.create! label: "Force the drawer open", stat: "strength", target: 13, risk_kind: "health", reward_kind: "aid", reward_name: "Iron key"
-    @scene.choices.create! label: "Read the dusty ledger", stat: "intelligence", target: 10, risk_kind: "bane", risk_name: "Shaken", reward_kind: "none"
+    @scene.choices.create! label: "Read the dusty ledger", stat: "intelligence", target: 10, risk_kind: "setback", risk_name: "Shaken", reward_kind: "none"
 
     sign_in_as users(:ilker)
   end
@@ -39,7 +39,7 @@ class Rokapi::CLITest < ActionDispatch::IntegrationTest
 
     assert_match "=== SCENE 1/7 — The Old Inn", output
     assert_match "1) [strength +3 | hard, target 13] Force the drawer open (risk: health; reward: aid Iron key)", output
-    assert_match "2) [intelligence -1 | medium, target 10] Read the dusty ledger (risk: bane Shaken)", output
+    assert_match "2) [intelligence -1 | medium, target 10] Read the dusty ledger (risk: setback Shaken)", output
     assert_match "Next: bin/rokapi choose 1|2 (or use ITEM)", output
   end
 
@@ -59,7 +59,7 @@ class Rokapi::CLITest < ActionDispatch::IntegrationTest
     output = with_die(3) { play(:roll) }
 
     assert_match "ROLL: d20=3 -1 = 2 vs 10 → HEAVY", output
-    assert_match "EFFECTS: Status: Shaken (-2)", output
+    assert_match "EFFECTS: Setback: Shaken (-2)", output
   end
 
   test "an aid is only used once a choice is made" do

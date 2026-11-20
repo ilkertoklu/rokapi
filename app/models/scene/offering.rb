@@ -1,7 +1,7 @@
 module Scene::Offering
   extend ActiveSupport::Concern
 
-  NEEDS_NAME = %w[lose_item bane aid heal standing].freeze
+  NEEDS_NAME = %w[lose_item setback aid heal standing].freeze
 
   included do
     validate :offer_holds_together, on: :offer
@@ -44,7 +44,7 @@ module Scene::Offering
 
       if breather?
         reward_kind, reward_name = "none", nil unless %w[standing none].include?(reward_kind)
-        risk_kind, risk_name = "bane", I18n.t("scene.shaken", locale: game_session.locale) unless %w[standing bane].include?(risk_kind)
+        risk_kind, risk_name = "setback", I18n.t("scene.shaken", locale: game_session.locale) unless %w[standing setback].include?(risk_kind)
       end
 
       risk_kind, risk_name = "health", nil unless risk_holds?(risk_kind, risk_name)
@@ -67,7 +67,7 @@ module Scene::Offering
     def risk_holds?(kind, name)
       case kind
       when "lose_item" then active_player.character.items.carried.exists?(name: name)
-      when "bane" then name.present?
+      when "setback" then name.present?
       when "standing"
         (who = cast_name(name)) && who != game_session.heart && %w[lost against].exclude?(game_session.standing_of(who))
       else true

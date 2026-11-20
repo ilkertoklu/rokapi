@@ -11,22 +11,22 @@ class RollTest < ActiveSupport::TestCase
     @scene.update! state: :choosing
     @scene.offer title: "T", location: "Mill", choices: [
       { label: "Wade the ford", stat: "wisdom", reward: { kind: "edge" } },
-      { label: "Court Sela", stat: "charisma", difficulty: "hard", risk: { kind: "bane", name: "Shaken" }, reward: { kind: "standing", name: "Sela" } }
+      { label: "Court Sela", stat: "charisma", difficulty: "hard", risk: { kind: "setback", name: "Shaken" }, reward: { kind: "standing", name: "Sela" } }
     ]
   end
 
-  test "a roll adds the ability, the statuses and an aid used on it" do
-    @hero.status_effects.create! name: "Bruised", modifier: -1, turns_left: 1
+  test "a roll adds the ability, the setbacks and an aid used on it" do
+    @hero.setbacks.create! name: "Bruised", modifier: -1, turns_left: 1
     @hero.items.create! name: "Rope", kind: "aid", hp_effect: 2
     choose "Wade the ford"
     @hero.items.find_by!(name: "Rope").use
 
     roll = roll_with(9)
 
-    assert_equal [ 9, 4, -1, 2, 0, 0, 0 ], [ roll.value, roll.modifier, roll.status_modifier, roll.item_modifier, roll.edge_modifier, roll.standing_modifier, roll.vigor ]
+    assert_equal [ 9, 4, -1, 2, 0, 0, 0 ], [ roll.value, roll.modifier, roll.setback_modifier, roll.item_modifier, roll.edge_modifier, roll.standing_modifier, roll.vigor ]
     assert_equal 14, roll.total
     assert_equal "success", roll.grade
-    assert_empty @hero.status_effects.reload, "a status spends a roll"
+    assert_empty @hero.setbacks.reload, "a setback spends a roll"
   end
 
   test "a won edge is counted, and the story moves to its next scene" do
@@ -50,7 +50,7 @@ class RollTest < ActiveSupport::TestCase
     assert_equal "with", @game.reload.standing_of("Sela")
     assert roll_with_scene_reset
 
-    assert_equal [ [ "Shaken", -2, 2 ] ], @hero.status_effects.pluck(:name, :modifier, :turns_left)
+    assert_equal [ [ "Shaken", -2, 2 ] ], @hero.setbacks.pluck(:name, :modifier, :turns_left)
   end
 
   test "the grade is named in the page language" do
@@ -77,7 +77,7 @@ class RollTest < ActiveSupport::TestCase
       @scene.update! state: :choosing
       @scene.offer title: "T", location: "Mill", choices: [
         { label: "Lift", stat: "strength", reward: { kind: "edge" } },
-        { label: "Court Oren", stat: "charisma", difficulty: "hard", risk: { kind: "bane", name: "Shaken" } }
+        { label: "Court Oren", stat: "charisma", difficulty: "hard", risk: { kind: "setback", name: "Shaken" } }
       ]
       choose "Court Oren"
       roll_with(2)

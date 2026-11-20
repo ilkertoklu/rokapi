@@ -13,7 +13,7 @@ class Roll < ApplicationRecord
   after_update_commit -> { broadcast_refresh_to game_session }
 
   def total
-    value + modifier + status_modifier + item_modifier + edge_modifier + standing_modifier + vigor
+    value + modifier + setback_modifier + item_modifier + edge_modifier + standing_modifier + vigor
   end
 
   def margin = total - target
@@ -44,7 +44,7 @@ class Roll < ApplicationRecord
     def total_up
       character = player.character
       self.modifier = character.bonus_for(stat)
-      self.status_modifier = character.status_modifier
+      self.setback_modifier = character.setback_modifier
       self.item_modifier = character.items.aid.used_since(choice.chosen_at).exists? ? Rules::AID : 0
 
       if choice.showdown?
@@ -61,7 +61,7 @@ class Roll < ApplicationRecord
       character = player.character
 
       unless choice.showdown?
-        character.tick_statuses
+        character.tick_setbacks
         character.apply effects
       end
 

@@ -4,7 +4,7 @@ class ChoiceTest < ActiveSupport::TestCase
   setup do
     @game = write_plot(game_sessions(:ilker_solo))
     @scene = @game.scenes.create! position: 1, active_player: players(:ilker_solo_host), state: :choosing
-    @choice = @scene.choices.create! label: "Force the drawer open", stat: "strength", target: 13, risk_kind: "bane", risk_name: "Shaken", reward_kind: "none"
+    @choice = @scene.choices.create! label: "Force the drawer open", stat: "strength", target: 13, risk_kind: "setback", risk_name: "Shaken", reward_kind: "none"
   end
 
   test "the stat is named in the page language" do
@@ -17,7 +17,7 @@ class ChoiceTest < ActiveSupport::TestCase
   end
 
   test "the narrator is handed back the move as kept" do
-    assert_equal({ label: "Force the drawer open", stat: "strength", difficulty: "hard", risk: { kind: "bane", name: "Shaken" }, reward: { kind: "none" } }, @choice.as_offered)
+    assert_equal({ label: "Force the drawer open", stat: "strength", difficulty: "hard", risk: { kind: "setback", name: "Shaken" }, reward: { kind: "none" } }, @choice.as_offered)
   end
 
   test "choosing marks the move and readies the dice, once a scene" do

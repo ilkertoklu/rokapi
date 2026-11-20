@@ -17,7 +17,7 @@ class ItemUseFlowTest < ActionDispatch::IntegrationTest
     assert_select ".character-button__hint", text: "3 items ready"
     assert_select ".inventory__row--heal .inventory__name", text: "Healing potion"
     assert_select ".inventory__row--aid .inventory__name", text: "Inn ledger"
-    assert_select ".statuses", count: 0
+    assert_select ".setbacks", count: 0
   end
 
   test "using the potion heals and swaps the stage for the result" do

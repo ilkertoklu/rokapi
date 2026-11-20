@@ -390,7 +390,7 @@ en:
   scene:
     counter: Stop %{position}/%{total}
 
-  status_effect:
+  setback:
     turns:
       one: "%{count} turn"
       other: "%{count} turns"
@@ -407,7 +407,7 @@ en:
     sheet:
       close: Close
       health: Health
-      status_effects: Status effects
+      setbacks: Setbacks
       roll_modifier: "%{modifier} roll"
       inventory: Inventory
       instant: Instant · %{effect} Health
@@ -705,7 +705,7 @@ en:
       difficulty_source: "· narrator"
       target: Target %{target}
       bonus: Bonus
-      status: Status
+      setback: Setback
       roll: Roll the die
       stalled: The narrator stalled. Your roll has not been resolved yet.
       resolving: The narrator is resolving the roll
@@ -715,8 +715,6 @@ en:
       target: target %{target}
       health_change: "%{change} Health"
       added_to_inventory: Added to inventory
-      status: Status
-      statuses: statuses
       continue: Continue
 
   scenes:

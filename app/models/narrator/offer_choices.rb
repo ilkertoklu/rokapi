@@ -17,7 +17,7 @@ class Narrator::OfferChoices < RubyLLM::Tool
         optional :risk, description: "What a failure costs. Null in the showdown." do
           object do
             string :kind, enum: Choice::RISKS
-            string :name, description: "The item lost, by its exact name on the sheet; the condition suffered, bodily or in how people here see the hero; or the person in the cast who turns against the heroes. Empty for health."
+            string :name, description: "The item lost, by its exact name on the sheet; the setback suffered, named as a thing and not as a state (a twisted ankle, the guards' suspicion), in body, mind or how people here see the hero; or the person in the cast who turns against the heroes. Empty for health."
           end
         end
         optional :reward, description: "What a success wins beyond the move itself. Null in the showdown." do

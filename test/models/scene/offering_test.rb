@@ -49,7 +49,7 @@ class Scene::OfferingTest < ActiveSupport::TestCase
     scene = @game.current_scene
     scene.offer title: "T", location: "Mill", choices: [
       { label: "Swing", stat: "strength", risk: { kind: "lose_item", name: "Lantern" } },
-      { label: "Dodge", stat: "agility", risk: { kind: "bane", name: "" } }
+      { label: "Dodge", stat: "agility", risk: { kind: "setback", name: "" } }
     ]
 
     assert_equal [ "health", "health" ], scene.choices.map(&:risk_kind)
@@ -100,7 +100,7 @@ class Scene::OfferingTest < ActiveSupport::TestCase
     ]
 
     rest, talk = scene.choices
-    assert_equal [ "bane", "Shaken", "none" ], [ rest.risk_kind, rest.risk_name, rest.reward_kind ]
+    assert_equal [ "setback", "Shock", "none" ], [ rest.risk_kind, rest.risk_name, rest.reward_kind ]
     assert_equal [ "standing", "Bera", "standing", "Sela" ], [ talk.risk_kind, talk.risk_name, talk.reward_kind, talk.reward_name ]
   end
 

@@ -10,7 +10,7 @@ module RollsHelper
     when "harm" then t("rolls.effects.harm", amount: effect["amount"])
     when "lose_item" then t("rolls.effects.lose_item", name: effect["name"])
     when "gain_item" then t("rolls.effects.gain_item", name: effect["name"])
-    when "bane" then t("rolls.effects.bane", name: effect["name"], modifier: signed_number(effect["amount"]))
+    when "setback" then t("rolls.effects.setback", name: effect["name"], modifier: signed_number(effect["amount"]))
     when "edge" then t("rolls.effects.edge")
     when "clock" then t("rolls.effects.clock")
     when "standing" then t("rolls.effects.standing_#{effect["side"]}", name: effect["name"])
@@ -20,7 +20,7 @@ module RollsHelper
   def roll_terms(roll)
     {
       lowercase(roll.choice.stat_label) => roll.modifier,
-      t("rolls.terms.statuses") => roll.status_modifier,
+      t("rolls.terms.setbacks") => roll.setback_modifier,
       t("rolls.terms.aid") => roll.item_modifier,
       t("rolls.terms.edges") => roll.edge_modifier,
       t("rolls.terms.standings") => roll.standing_modifier,

@@ -1,6 +1,6 @@
 class Choice < ApplicationRecord
   TARGETS = { "easy" => 7, "medium" => 10, "hard" => 13 }.freeze
-  RISKS = %w[health bane lose_item standing].freeze
+  RISKS = %w[health setback lose_item standing].freeze
   REWARDS = %w[aid heal edge standing none].freeze
 
   belongs_to :scene

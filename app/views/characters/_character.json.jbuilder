@@ -6,6 +6,6 @@ json.items character.items.carried do |item|
   json.usable item.usable?
 end
 
-json.statuses character.status_effects do |status|
-  json.(status, :name, :modifier, :turns_left, :summary)
+json.setbacks character.setbacks do |setback|
+  json.(setback, :name, :modifier, :turns_left, :summary)
 end

@@ -76,15 +76,15 @@ class CharacterTest < ActiveSupport::TestCase
     assert_equal "Ilker", character.name
   end
 
-  test "a status from a roll lasts two rolls, renews its namesake, and keeps at most two" do
+  test "a setback from a roll lasts two rolls, renews its namesake, and keeps at most two" do
     character = characters(:ilker_hero)
-    character.apply [ { "kind" => "bane", "name" => "Shaken", "amount" => -1 } ]
-    character.apply [ { "kind" => "bane", "name" => "Shaken", "amount" => -2 } ]
+    character.apply [ { "kind" => "setback", "name" => "Shaken", "amount" => -1 } ]
+    character.apply [ { "kind" => "setback", "name" => "Shaken", "amount" => -2 } ]
 
-    assert_equal [ [ "Shaken", -2, 2 ] ], character.status_effects.pluck(:name, :modifier, :turns_left)
+    assert_equal [ [ "Shaken", -2, 2 ] ], character.setbacks.pluck(:name, :modifier, :turns_left)
 
-    character.apply [ { "kind" => "bane", "name" => "Bruised", "amount" => -1 }, { "kind" => "bane", "name" => "Soaked", "amount" => -1 } ]
-    assert_equal %w[Bruised Soaked], character.status_effects.reload.pluck(:name), "the oldest gives way"
+    character.apply [ { "kind" => "setback", "name" => "Bruised", "amount" => -1 }, { "kind" => "setback", "name" => "Soaked", "amount" => -1 } ]
+    assert_equal %w[Bruised Soaked], character.setbacks.reload.pluck(:name), "the oldest gives way"
   end
 
   test "a roll's effects land on the sheet" do

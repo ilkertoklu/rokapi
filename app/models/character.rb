@@ -5,7 +5,7 @@ class Character < ApplicationRecord
   belongs_to :player
 
   has_many :items, -> { order(:id) }, dependent: :delete_all
-  has_many :status_effects, -> { order(:id) }, dependent: :delete_all
+  has_many :setbacks, -> { order(:id) }, dependent: :delete_all
 
   delegate :game_session, :user, :initial, to: :player
 
@@ -65,13 +65,13 @@ class Character < ApplicationRecord
       when "harm" then adjust_hp(-effect["amount"])
       when "lose_item" then lose_item effect["name"]
       when "gain_item" then items.create! name: effect["name"], kind: effect["item"], hp_effect: effect["amount"]
-      when "bane" then gain_status name: effect["name"], modifier: effect["amount"], turns_left: Roll::Rules::STATUS_ROLLS
+      when "setback" then suffer name: effect["name"], modifier: effect["amount"], turns_left: Roll::Rules::SETBACK_ROLLS
       end
     end
   end
 
-  def tick_statuses
-    status_effects.each(&:tick)
+  def tick_setbacks
+    setbacks.each(&:tick)
   end
 
   def best_stat
@@ -96,22 +96,18 @@ class Character < ApplicationRecord
     items.usable.count
   end
 
-  def status_modifier
-    status_effects.sum(:modifier)
+  def setback_modifier
+    setbacks.sum(:modifier)
   end
 
   def lose_item(name)
     items.carried.find_by(name: name)&.delete
   end
 
-  def gain_status(name:, **attributes)
-    status_effects.where(name: name).delete_all
-    status_effects.first.destroy! if status_effects.reload.size >= StatusEffect::LIMIT
-    status_effects.create! name: name, **attributes
-  end
-
-  def lose_status(name)
-    status_effects.where(name: name).delete_all
+  def suffer(name:, **attributes)
+    setbacks.where(name: name).delete_all
+    setbacks.first.destroy! if setbacks.reload.size >= Setback::LIMIT
+    setbacks.create! name: name, **attributes
   end
 
   private
