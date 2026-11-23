@@ -11,7 +11,7 @@ The showdown is <%= GameSession::ShowdownKind.fetch(game_session.showdown_kind).
 The strange: <%= game_session.strange == "none" ? "none" : "one thing of old magic, which follows a rule the edges can show" %>.
 The tone: <%= game_session.tone.brief %>
 <% if (gists = game_session.earlier_gists).any? %>Told to this game's creator before; write a story unlike these: <%= gists.join(" / ") %>
-<% end %>Use none of these names: <%= game_session.names_to_avoid.join(", ") %>.
+<% end %>Give the cast names that belong to the Vael and suit each person's people and calling, never names from today's streets or from a real-world faith. Use none of these names: <%= game_session.names_to_avoid.join(", ") %>.
 These cards are a menu: join them through what people want and fear, and drop at most one that will not join.
 
 Write every value in <%= I18n.t(:language_name, locale: game_session.locale) %>.
