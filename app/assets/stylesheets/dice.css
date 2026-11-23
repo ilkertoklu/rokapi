@@ -262,6 +262,28 @@
     color: var(--color-negative-dim);
   }
 
+  .outcome:has(.d20__reel) {
+    &::before {
+      animation: verdict-glow .5s var(--roll) both;
+    }
+
+    .d20::after {
+      animation: undecided-rim var(--roll);
+    }
+
+    .d20__die {
+      animation: undecided-label var(--roll);
+    }
+
+    > :not(.dice__prompt, .d20) {
+      animation: rise .4s var(--ease-out) var(--roll) both;
+    }
+
+    & ~ .stage__footer {
+      animation: rise .4s var(--ease-out) var(--roll) both;
+    }
+  }
+
   .outcome__math {
     margin: .875rem 0 0;
     color: var(--color-ink-soft);
@@ -435,6 +457,24 @@
 
     to {
       translate: 0 calc(var(--cell) * (1 - var(--cells)));
+    }
+  }
+
+  @keyframes verdict-glow {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes undecided-rim {
+    from, to {
+      background: var(--color-accent);
+    }
+  }
+
+  @keyframes undecided-label {
+    from, to {
+      color: var(--color-accent-dim);
     }
   }
 
