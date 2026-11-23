@@ -4,7 +4,7 @@ class GameSession::Genre < Data.define(:key, :texts)
   translates :label
 
   ARRIVAL = "open on where %{hero} is and why they came, in a sentence or two, before anything goes wrong"
-  BOND_SHOWN = "%{hero}'s bond shows through the person it runs through and how the two know each other, and what it asks waits for its own scene"
+  BOND_SHOWN = "when the person %{hero}'s bond runs through first meets them, two or three sentences of %{hero}'s own memory tell plainly what the bond is about and how the two know each other, so a player who never heard of it can follow; what it asks waits for its own scene"
 
   SETTLED = "each move settles the plot's showdown a different way, by what it saves and what it gives up, and leans on what the heroes have won and on those who stand with them, never on what they never won; the roll decides the ending."
 

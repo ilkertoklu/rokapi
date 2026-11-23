@@ -7,7 +7,8 @@ class Scene::CuedTest < ActiveSupport::TestCase
     beat = solo_game.current_scene.beat
 
     assert_match "open on where Ilker is and why they came", beat
-    assert_match "Ilker's bond shows through the person it runs through and how the two know each other, and what it asks waits for its own scene", beat
+    assert_match "two or three sentences of Ilker's own memory tell plainly what the bond is about", beat
+    assert_match "what it asks waits for its own scene", beat
     assert_match "the gift shows itself", solo_game(bond: "chosen").current_scene.beat
   end
 
