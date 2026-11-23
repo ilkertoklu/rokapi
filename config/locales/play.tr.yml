@@ -42,7 +42,7 @@ tr:
   characters:
     sheet:
       heals: "%{amount} can verir"
-      aids: "Bir zara +%{amount}"
+      aids: "Zar atarken bir kez +%{amount}"
   game_sessions:
     closing:
       writing_the_ending: Anlatıcı sonu yazıyor

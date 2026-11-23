@@ -11,12 +11,13 @@ class ItemUseFlowTest < ActionDispatch::IntegrationTest
     @character = characters(:ilker_hero)
   end
 
-  test "the sheet offers the potion while it lasts" do
+  test "the sheet offers the potion while it lasts, and an aid only once there is a roll to help" do
     get game_session_path(@game_session)
 
-    assert_select ".character-button__hint", text: "3 items ready"
+    assert_select ".character-button__hint", text: "1 item ready"
     assert_select ".inventory__row--heal .inventory__name", text: "Healing potion"
     assert_select ".inventory__row--aid .inventory__name", text: "Inn ledger"
+    assert_select ".inventory__row--aid .inventory__use", count: 0
     assert_select ".setbacks", count: 0
   end
 
@@ -35,7 +36,7 @@ class ItemUseFlowTest < ActionDispatch::IntegrationTest
     end
 
     get game_session_path(@game_session)
-    assert_select ".character-button__hint", text: "2 items ready"
+    assert_select ".character-button__hint", count: 0
     assert_select ".inventory__name", text: "Healing potion", count: 0
   end
 

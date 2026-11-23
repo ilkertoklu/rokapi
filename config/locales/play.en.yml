@@ -42,7 +42,7 @@ en:
   characters:
     sheet:
       heals: "Heals %{amount}"
-      aids: "+%{amount} to one roll"
+      aids: "+%{amount} once, when you roll"
   game_sessions:
     closing:
       writing_the_ending: The narrator is writing the ending

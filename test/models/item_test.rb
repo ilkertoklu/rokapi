@@ -39,10 +39,12 @@ class ItemTest < ActiveSupport::TestCase
 
   test "an aid is used only on the roll at hand" do
     aid = items(:inn_ledger)
+    assert_not aid.ready?
     assert_raises(Item::Unusable) { aid.use }
 
     game = write_plot(game_sessions(:ilker_solo))
     game.scenes.create! position: 1, active_player: players(:ilker_solo_host), state: :rolling
+    assert aid.reload.ready?
     assert_equal 0, aid.use
     assert_not aid.usable?
   end

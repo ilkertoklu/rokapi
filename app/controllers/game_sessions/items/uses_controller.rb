@@ -4,7 +4,7 @@ class GameSessions::Items::UsesController < ApplicationController
   rescue_from Item::Unusable, with: :refuse_move
 
   def create
-    @item = @player.character.items.usable.find(params[:item_id])
+    @item = @player.character.items.carried.find(params[:item_id])
     @restored = @item.use
 
     respond_to do |format|

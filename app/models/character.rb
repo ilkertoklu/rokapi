@@ -92,8 +92,8 @@ class Character < ApplicationRecord
     hp - before
   end
 
-  def usable_item_count
-    items.usable.count
+  def ready_item_count
+    items.carried.count(&:ready?)
   end
 
   def setback_modifier
