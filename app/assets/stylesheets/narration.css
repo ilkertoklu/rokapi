@@ -82,7 +82,7 @@
     border: 2px solid color-mix(in oklch, var(--color-accent) 25%, transparent);
     border-block-start-color: var(--color-accent);
     border-radius: 50%;
-    animation: spin .9s linear infinite;
+    animation: spin 1.5s linear infinite;
   }
 
   .writing {
