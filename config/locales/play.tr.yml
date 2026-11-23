@@ -12,7 +12,7 @@ tr:
     rewards:
       aid: işine yarayacak bir şey bulabilirsin
       heal: yaralarını saracak bir şey bulabilirsin
-      edge: bir koz kazanabilirsin
+      edge: eline bir koz geçebilir
       standing: "%{name} yanına geçebilir"
     stakes:
       success: "Başarırsan %{outcome}"
@@ -28,8 +28,8 @@ tr:
       lose_item: "%{name} gitti"
       gain_item: "%{name} kazanıldı"
       setback: "Olumsuz etki: %{name} (%{modifier}, iki zar)"
-      edge: Bir koz kazanıldı
-      clock: Dert ilerliyor
+      edge: Eline bir koz geçti
+      clock: Durum kötüleşiyor
       standing_with: "%{name} artık yanında"
       standing_against: "%{name} artık karşında"
       standing_neutral: "%{name} artık yanında değil"
