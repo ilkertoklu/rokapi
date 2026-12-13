@@ -21,7 +21,7 @@ class OutcomeTest < ApplicationSystemTestCase
     page.current_window.resize_to 375, 667
     visit game_session_path(@game_session)
 
-    assert_selector ".outcome__effect", count: 5
+    assert_roll_result ".outcome__effect", count: 5
     assert_operator evaluate_script("document.querySelector('.d20').getBoundingClientRect().top"), :>=, 0
     assert_button "Continue"
   end

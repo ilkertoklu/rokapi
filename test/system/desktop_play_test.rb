@@ -86,7 +86,7 @@ class DesktopPlayTest < ApplicationSystemTestCase
     send_keys :tab
     assert_selector "button:focus", text: "Roll the die"
     send_keys :enter
-    assert_selector ".outcome__verdict"
+    assert_roll_result
     send_keys :tab
     assert_selector "button:focus", text: "Continue"
   end
@@ -127,7 +127,7 @@ class DesktopPlayTest < ApplicationSystemTestCase
     send_keys "1"
     assert_selector ".dice__prompt", text: "Slip past the harbour guards"
     send_keys :enter
-    assert_selector ".outcome__verdict"
+    assert_roll_result
     assert_button "Continue"
   end
 
@@ -159,7 +159,7 @@ class DesktopPlayTest < ApplicationSystemTestCase
     tab_to ".sheet .inventory__use"
     assert_selector ".sheet button:focus", text: "Use"
     @game_session.current_scene.update! title: "The Cellar", state: :choosing
-    assert_selector ".outcome__verdict"
+    assert_roll_result
     assert_selector ".sheet button:focus", text: "Use"
   end
 

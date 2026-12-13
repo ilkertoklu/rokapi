@@ -2,6 +2,27 @@ require "test_helper"
 
 Capybara.enable_aria_label = true
 
+# Chrome 158 rejects the "*" origin Capybara 3.40.0 clears storage for after
+# each test, so every test errors in teardown and the next one starts signed in.
+# This is fixed upstream (teamcapybara/capybara#2868) but not yet released;
+# drop this once a newer Capybara is out.
+if Gem.loaded_specs["capybara"].version == Gem::Version.new("3.40.0")
+  require "capybara/selenium/driver"
+
+  Capybara::Selenium::Driver::ChromeDriver.prepend(Module.new do
+    private
+      def execute_cdp(cmd, params = {})
+        return super unless cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
+
+        types = params[:storageTypes].to_s.split(",")
+        super("Network.clearBrowserCookies") if types.delete("cookies")
+
+        origin = Capybara.current_session.server&.base_url
+        super(cmd, params.merge(origin: origin, storageTypes: types.join(","))) if origin && types.any?
+      end
+  end)
+end
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 430, 932 ]
 
@@ -14,6 +35,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
       fill_in "code", with: user.login_codes.sole.code
       click_on "Verify"
       assert_text "Roll the dice"
+    end
+
+    # The result of a roll rises into view only once the die stops, after --roll in game.css.
+    def assert_roll_result(selector = ".outcome__verdict", **options)
+      assert_selector selector, wait: 4, **options
     end
 
     def swipe(selector, down:, steps: 8, step_duration: 0.05)
