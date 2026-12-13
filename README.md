@@ -1,88 +1,57 @@
-<p align="center">
-  <img src=".github/readme/hero.webp" alt="Rokapi on a laptop, a phone and a tablet: a scene with three choices, a d20 waiting to be rolled, and a brilliant success" width="100%">
-</p>
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.svg">
+    <img alt="Rokapi" src=".github/logo-light.svg" width="260">
+  </picture>
+</h1>
 
-<p align="center">
-  <b>A tabletop adventure, told by an AI narrator.</b><br>
-  Play alone or with up to four friends, in the browser or on iOS and Android.
-</p>
+A tabletop adventure, told by an AI narrator. The narrator writes every scene
+around your choices and your dice and plays it out to an ending you earned.
+Play alone or with up to four friends, in English or Turkish, in the browser
+or on iOS and Android.
 
-<br>
+https://github.com/user-attachments/assets/b7fecac0-3e76-44ae-b205-98d9f4243ab3
 
-An AI narrator writes every scene around your choices and your dice, and plays it out to an ending you earned. No two games tell the same story. Play in English or Turkish; a game takes 15 minutes to an hour.
+## Running in development
 
-[Rokapi](https://en.wikipedia.org/wiki/Georgian_mythology#Spirits,_creatures,_and_other_beings) (როკაპი) is an evil spirit in Georgian mythology, chained to a column under the earth.
+You need Ruby 4.0.9. The narrator needs an OpenAI key in the Rails
+credentials as `openai.api_key`. Then:
 
-Rokapi isn't hosted yet. To play, run it yourself (see [Development](#development)).
-
-
-## Play together
-
-<p align="center">
-  <img src=".github/readme/together.webp" alt="A phone showing room code 7531 with three players, a laptop where Mira picks a move, and a phone where Lena sees that Mira is deciding" width="100%">
-</p>
-
-Open a room and share its four-digit code. Friends join from whatever they have at hand (laptop, tablet or phone), each with their own hero.
-
-The whole party reads the same scene as the narrator writes it. On your turn you pick the move and roll; everyone else sees what you tried and reads what it cost you. When the adventure ends, take the same party straight into the next one.
-
-
-## How a game plays
-
-<p align="center">
-  <img src=".github/readme/gameplay.webp" alt="Four phone screens: drawing a quest, building a hero, choosing a move, and a failed roll" width="100%">
-</p>
-
-1. **Draw a quest.** A place, a trouble and a person. Or take a surprise quest and find out as you play. Pick a tone (fun, balanced or dark) and a length (about 15, 30 or 60 minutes).
-2. **Build your hero.** A race, a class and a background, and points to spread across six abilities.
-3. **Choose your move.** Every scene ends in two or three choices, each tied to one of your abilities.
-4. **Live with the roll.** Roll a d20. A good roll opens a way; a bad one costs you health, items or worse.
-5. **Reach the finale.** The last scene's roll ends the story. What you uncovered and how your rolls went decide whether you win, unless the party falls first.
-
-
-## A narrator that plays fair
-
-- **Every quest hides a twist.** Only the narrator knows it; good rolls uncover it clue by clue.
-- **The dice matter.** A clean success never costs you health, and a failure only hurts as much as the roll was bad.
-- **Nothing is forgotten.** Health, items and statuses carry from scene to scene, and the ending remembers how it all began.
-
-
-## Keep what you played
-
-Finished adventures are kept to read again. Badges mark the memorable ones, like a natural 20 in the finale or a full party of five with every hero still standing. Places seen tracks which of the 20 places you have visited and which are still out there.
-
-
-## Development
-
-An LLM will happily write prose all day. The hard part is getting it to tell a story worth playing: one that holds an arc, respects the dice, and makes you want the next scene, rather than improvising a fresh reply every turn.
-
-Rokapi is a Rails 8 application: vanilla Rails, Hotwire, SQLite. LLM calls go through [RubyLLM](https://rubyllm.com). The iOS and Android apps are [Hotwire Native](https://native.hotwired.dev) shells around the same screens; they live in `native/` (`native/README.md`).
-
-### Running it locally
-
-- Ruby 4.0.9, then `bin/setup`.
-- The narrator needs an OpenAI key in the credentials as `openai.api_key`.
-- Login is by email with a one-time code; in development the mail is written to `tmp/mails/`.
-- `bin/rokapi` plays the game against a running server, one UI step per command (`bin/rokapi help`).
-
-### Tests
-
-```
-bin/rails test
+```sh
+bin/setup
 ```
 
-The suite stubs the LLM; no API key is needed and nothing is sent anywhere.
+This installs gems, prepares the database and starts the server at
+http://localhost:3000. Next time, start it with `bin/dev`.
 
-### Deployment
+To sign in, enter any email address. In development no email is sent; the
+sign-in code is written to `tmp/mails/`. `bin/rokapi` plays the game against
+the running server one step at a time (`bin/rokapi help`).
 
-Rokapi deploys with [Kamal](https://kamal-deploy.org). The configuration in `config/deploy.yml` is a placeholder until the first production deploy.
+The iOS and Android apps are Hotwire Native shells around the same screens;
+see `native/README.md`.
 
+## Running tests
 
-## Status
+```sh
+bin/ci
+```
 
-Rokapi is a personal side project and very much in progress. Things change without notice. Ideas and bug reports are welcome; open an issue.
+This runs the style check, the security audits and the tests. The tests stub
+the narrator, so no API key is needed and nothing is sent anywhere.
 
+## Deploying
+
+Rokapi deploys with Kamal. `config/deploy.yml` holds example values: replace
+the server address and the host name with your own. Secrets are read by
+`.kamal/secrets` from `config/master.key`, which is not in the repository:
+delete `config/credentials.yml.enc` and run `bin/rails credentials:edit` to
+make your own. Then:
+
+```sh
+bin/kamal deploy
+```
 
 ## License
 
-Rokapi is released under the [PolyForm Noncommercial License 1.0.0](LICENSE.md).
+[PolyForm Noncommercial 1.0.0](LICENSE.md).
