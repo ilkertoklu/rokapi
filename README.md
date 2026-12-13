@@ -14,7 +14,7 @@ https://github.com/user-attachments/assets/b7fecac0-3e76-44ae-b205-98d9f4243ab3
 
 ## Running in development
 
-You need Ruby 4.0.9. The narrator needs an OpenAI key in the Rails
+You need Ruby 4.0.10. The narrator needs an OpenAI key in the Rails
 credentials as `openai.api_key`. Then:
 
 ```sh
