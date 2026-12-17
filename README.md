@@ -10,9 +10,7 @@ around your choices and your dice and plays it out to an ending you earned.
 Play alone or with up to four friends, in English or Turkish, in the browser
 or on iOS and Android.
 
-https://github.com/user-attachments/assets/307dff53-a6e1-4659-af30-40017857e186
-
-
+https://github.com/user-attachments/assets/5bef3e49-451d-4ac2-997e-586f76a9bf97
 
 ## Running in development
 
