@@ -67,7 +67,7 @@ group :test do
   gem "selenium-webdriver"
 end
 
-gem "ruby_llm", "~> 2.2"
+gem "ruby_llm", "~> 2.3"
 
 # In-app subscriptions through the App Store and Google Play [https://purchasekit.com]
 gem "pay", "~> 13.8"
